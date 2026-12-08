@@ -1,0 +1,7 @@
+<header class="digital-hero">
+  <div class="digital-hero-copy">
+    <p class="eyebrow">{{ page.hero_label | escape }}</p>
+    <h1 class="main-title">{{ page.hero_title | default: page.title }}</h1>
+    {{ include.body }}
+  </div>
+</header>

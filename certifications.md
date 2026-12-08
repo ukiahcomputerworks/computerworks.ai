@@ -1,10 +1,10 @@
 ---
 layout: page
+hero_label: "Certifications"
 page_title: "Formal Training &amp; Real-World Operations"
-title: "FORMAL TRAINING &amp; REAL-WORLD OPERATIONS"
+title: "Formal Training &amp; Real-World Operations"
 permalink: /certifications/
 published: true
-page_class: standard-title compact-title
 ---
 
 <h2>Foundational Expertise, Modern Execution</h2>

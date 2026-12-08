@@ -1,23 +1,22 @@
 ---
 layout: default
+hero_label: "Build · Test · Automate"
+hero_title: "Practical Automation for Your Work"
 page_title: Practical Business Automation
 description: Practical workflow, document, and reporting automation for Ukiah and Mendocino County businesses, built around the tools they already use.
 permalink: /automation/
 published: true
 ---
 
-<section class="page-content digital-page">
-  <div class="digital-hero automation-hero">
-    <div class="digital-hero-copy">
-      <p class="eyebrow">Build <span aria-hidden="true">/</span> test <span aria-hidden="true">/</span> automate</p>
-      <h1 class="main-title">Practical Automation for Your Work</h1>
-      <p class="hero-lead">We turn the forms, documents, email, spreadsheets, calendars, and business systems you already use into workflows that save time, catch errors, and keep important decisions in your hands.</p>
-      <div class="hero-actions">
-        <a class="btn btn-signal" href="{{ site.baseurl }}/contact/">Discuss One Repetitive Task</a>
-        <a class="btn btn-ghost" href="{{ site.baseurl }}/48hr-web-rescue/">Need a Faster Website Repair?</a>
-      </div>
-    </div>
+<section class="page-content page-with-hero digital-page">
+{% capture hero_body %}
+  <p class="hero-lead">We turn the forms, documents, email, spreadsheets, calendars, and business systems you already use into workflows that save time, catch errors, and keep important decisions in your hands.</p>
+  <div class="hero-actions">
+    <a class="btn btn-signal" href="{{ site.baseurl }}/contact/">Discuss One Repetitive Task</a>
+    <a class="btn btn-ghost" href="{{ site.baseurl }}/48hr-web-rescue/">Need a Faster Website Repair?</a>
   </div>
+{% endcapture %}
+  {% include page-hero.html body=hero_body %}
 
   <p class="section-lead">When a minute-long task runs quietly in the background, your team gets that time back for customers, decisions, and work that needs a person.</p>
 

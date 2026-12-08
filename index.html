@@ -1,20 +1,19 @@
 ---
 layout: default
+hero_label: "Microsoft Infrastructure · Cybersecurity · Automation"
+hero_title: "Practical Business AI &amp; Dependable Local Infrastructure"
 page_title: Practical Business AI & Dependable Local Infrastructure
 description: Ukiah IT support, Microsoft infrastructure, cybersecurity, automation, and fixed-scope website repair for Mendocino County businesses.
 ---
-<section class="page-content">
-  <div class="digital-hero home-hero">
-    <div class="digital-hero-copy">
-      <p class="eyebrow">Microsoft Infrastructure <span aria-hidden="true">/</span> Cybersecurity <span aria-hidden="true">/</span> Automation</p>
-      <h1 class="main-title">Practical Business AI &amp; Dependable Local Infrastructure</h1>
-      <p class="hero-lead">We support Windows and Microsoft 365 environments, help with cyber insurance technical requirements, and build practical automations from Ukiah. Serving Mendocino County since 2006.</p>
-      <div class="hero-actions">
-        <a class="btn btn-signal" href="{{ site.baseurl }}/contact/">Discuss Your Environment</a>
-        <a class="btn btn-ghost" href="tel:7073918275">Call (707) 391-8275</a>
-      </div>
-    </div>
+<section class="page-content page-with-hero">
+{% capture hero_body %}
+  <p class="hero-lead">We support Windows and Microsoft 365 environments, help with cyber insurance technical requirements, and build practical automations from Ukiah. Serving Mendocino County since 2006.</p>
+  <div class="hero-actions">
+    <a class="btn btn-signal" href="{{ site.baseurl }}/contact/">Discuss Your Environment</a>
+    <a class="btn btn-ghost" href="tel:7073918275">Call (707) 391-8275</a>
   </div>
+{% endcapture %}
+  {% include page-hero.html body=hero_body %}
 
 <section class="cwai-content" id="choose-a-service"><h2>Three Ways We Can Help</h2><div class="cwai-grid"><article class="service-card"><h3>Managed Infrastructure and Security</h3><p>Ongoing care for Windows Server, Microsoft 365, firewalls, endpoint security, patching, and backups. <a href="{{ site.baseurl }}/business-it-infrastructure/">View Infrastructure Services</a>.</p></article>
 <article class="service-card"><h3>Urgent PC, Server, Network, or Compliance Help</h3><p>Get help with a failed server, a network outage, or a cyber insurance deadline. Standalone work is available without a long-term contract. <a href="{{ site.baseurl }}/contact/">Request Urgent IT Help</a>.</p></article>

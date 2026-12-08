@@ -1,23 +1,22 @@
 ---
 layout: default
+hero_label: "Since 2006 · Senior Infrastructure Practice"
+hero_title: "Microsoft Infrastructure, Networks, and Recovery Under One Accountable Technical Partner"
 page_title: Business IT & Microsoft Infrastructure
 description: Microsoft infrastructure, Active Directory recovery, Exchange and Microsoft 365, Hyper-V, RDS, networking, patching, security, and backup expertise in Mendocino County.
 permalink: /business-it-infrastructure/
 published: true
 ---
 
-<section class="page-content digital-page infrastructure-page">
-  <div class="digital-hero infrastructure-hero">
-    <div class="digital-hero-copy">
-      <p class="eyebrow">Since 2006 <span aria-hidden="true">/</span> senior infrastructure practice</p>
-      <h1 class="main-title">Microsoft Infrastructure, Networks, and Recovery Under One Accountable Technical Partner</h1>
-      <p class="hero-lead">We eliminate the vendor finger-pointing by taking absolute responsibility for the systems behind your daily operations. Whether we are engineering AzureAD, Active Directory, and Hyper-V environments, locking down firewalls, or ensuring your backups are actually recoverable, ComputerWorks.AI manages it all under one roof.</p>
-      <div class="hero-actions">
-        <a class="btn btn-signal" href="tel:7073918275">Call (707) 391-8275</a>
-        <a class="btn btn-ghost" href="{{ site.baseurl }}/contact/">Discuss your environment</a>
-      </div>
-    </div>
+<section class="page-content page-with-hero digital-page infrastructure-page">
+{% capture hero_body %}
+  <p class="hero-lead">We eliminate the vendor finger-pointing by taking absolute responsibility for the systems behind your daily operations. Whether we are engineering AzureAD, Active Directory, and Hyper-V environments, locking down firewalls, or ensuring your backups are actually recoverable, ComputerWorks.AI manages it all under one roof.</p>
+  <div class="hero-actions">
+    <a class="btn btn-signal" href="tel:7073918275">Call (707) 391-8275</a>
+    <a class="btn btn-ghost" href="{{ site.baseurl }}/contact/">Discuss your environment</a>
   </div>
+{% endcapture %}
+  {% include page-hero.html body=hero_body %}
 
   <p class="section-lead">Computer Works builds long-term relationships face to face. We learn how each client operates, work on-site when the situation calls for it, and stay accountable as the environment changes instead of treating the business like another ticket in a remote help-desk queue.</p>
 

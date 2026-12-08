@@ -1,5 +1,6 @@
 ---
 layout: page
+hero_label: "Local Business Directory"
 page_title: Local Businesses We Support
 title: We Support Local Business
 permalink: /local/

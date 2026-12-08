@@ -1,23 +1,22 @@
 ---
 layout: default
+hero_label: "Fixed Scope · 48-Hour Turnaround"
+hero_title: "Rapid Web Rescue"
 page_title: 48-Hour Web & Workflow Rescue
 description: A fixed-scope 48-hour website repair service for Ukiah and Mendocino County businesses, with practical workflow fixes and human-reviewed testing.
 permalink: /48hr-web-rescue/
 published: true
 ---
 
-<section class="page-content digital-page rescue-page">
-  <div class="digital-hero rescue-hero">
-    <div class="digital-hero-copy">
-      <p class="eyebrow">Fixed scope <span aria-hidden="true">/</span> 48-hour turnaround</p>
-      <h1 class="main-title">Rapid Web Rescue</h1>
-      <p class="hero-lead">Make every element of your website work to your advantage. Small website problems could be costing you calls, leads, or credibility that can be fixed without a complete redesign.</p>
-      <div class="hero-actions">
-        <a class="btn btn-signal" href="{{ site.baseurl }}/contact/">Request a 15-Minute Fit Check</a>
-        <a class="btn btn-ghost" href="tel:7073918275">Call (707) 391-8275</a>
-      </div>
-    </div>
+<section class="page-content page-with-hero digital-page rescue-page">
+{% capture hero_body %}
+  <p class="hero-lead">Make every element of your website work to your advantage. Small website problems could be costing you calls, leads, or credibility that can be fixed without a complete redesign.</p>
+  <div class="hero-actions">
+    <a class="btn btn-signal" href="{{ site.baseurl }}/contact/">Request a 15-Minute Fit Check</a>
+    <a class="btn btn-ghost" href="tel:7073918275">Call (707) 391-8275</a>
   </div>
+{% endcapture %}
+  {% include page-hero.html body=hero_body %}
 
   <section class="method-band rescue-process-story">
     <div>

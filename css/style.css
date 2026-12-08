@@ -272,11 +272,12 @@ p { margin: 0 0 1em; }
 main { display: block; padding: 2rem 0 3rem; }
 
 .page-content {
+  --page-inset: clamp(1.25rem, 4vw, 2.75rem);
   min-width: 0;
   background: linear-gradient(145deg, var(--panel-violet-97), var(--space-black-97));
   border: 1px solid var(--signal-border);
   border-radius: 10px;
-  padding: 2rem clamp(1.25rem, 4vw, 2.75rem);
+  padding: 2rem var(--page-inset);
   box-shadow: 0 24px 70px var(--black-36), 0 0 20px var(--neon-blue-12);
 }
 
@@ -377,14 +378,12 @@ main { display: block; padding: 2rem 0 3rem; }
 
 /* ---------- Digital services / YouTube brand continuity ---------- */
 
+.page-content.page-with-hero { padding-top: 0; }
+
 .digital-hero {
-  min-height: 390px;
-  display: flex;
-  align-items: center;
-  margin-bottom: 2rem;
-  padding: clamp(2rem, 5vw, 4rem);
-  overflow: hidden;
-  border-radius: 8px;
+  margin: 0 calc(-1 * var(--page-inset)) 2rem;
+  padding: clamp(1.5rem, 3.25vw, 2.5rem) var(--page-inset);
+  border-radius: 9px 9px 0 0;
   background:
     linear-gradient(90deg, var(--neon-magenta-18) 0%, transparent 28%, var(--space-black-78) 64%, var(--space-black-97) 100%),
     repeating-linear-gradient(90deg, transparent 0 74px, var(--neon-blue-12) 75px 76px),
@@ -394,12 +393,8 @@ main { display: block; padding: 2rem 0 3rem; }
   box-shadow: 0 22px 55px var(--black-36), inset 0 0 30px var(--neon-magenta-16);
 }
 
-.digital-hero-copy {
-  width: min(100%, 590px);
-  margin-left: auto;
-}
+.digital-hero-copy { max-width: 48rem; }
 
-.digital-hero h1,
 .signal-cta h2,
 .method-band h2 {
   color: var(--white);
@@ -407,36 +402,16 @@ main { display: block; padding: 2rem 0 3rem; }
   font-weight: 700;
 }
 
-.digital-hero h1 {
-  font-size: clamp(2rem, 5vw, 3.5rem);
-  letter-spacing: -0.035em;
-}
-
-.home-hero h1,
-.rescue-page .digital-hero h1 {
-  font-size: clamp(1.8rem, 3.6vw, 2.75rem);
-  line-height: 1.08;
-}
-
-.infrastructure-page .digital-hero h1 {
-  font-size: clamp(1.75rem, 3.1vw, 2.35rem);
-  line-height: 1.08;
-}
-
-.automation-hero h1,
-.standard-title.compact-title > h1.main-title {
-  font-size: clamp(1.75rem, 3.1vw, 2.35rem);
-  line-height: 1.08;
-}
-
-.standard-title > h1.main-title {
-  color: var(--white);
-  font-family: var(--font-display);
-  font-size: clamp(1.8rem, 3.6vw, 2.75rem);
+.digital-hero h1.main-title {
+  font-size: clamp(1.8rem, 1.25rem + 2vw, 2.75rem);
   font-weight: 700;
-  line-height: 1.08;
+  line-height: 1.12;
   letter-spacing: -0.035em;
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
 }
+
+.digital-hero .hero-lead { margin-top: 0.75rem; }
 
 .clientele-page > h2 {
   font-family: var(--font-display);
@@ -793,7 +768,7 @@ main { display: block; padding: 2rem 0 3rem; }
   margin-left: clamp(1.25rem, 4vw, 2.75rem);
   margin-right: clamp(1.25rem, 4vw, 2.75rem);
 }
-.digital-page > .digital-hero { border-radius: 9px 9px 0 0; }
+.digital-page > .digital-hero { margin-inline: 0; }
 .digital-page > .signal-cta,
 .digital-page > .method-band {
   margin-left: clamp(1.25rem, 4vw, 2.75rem);
@@ -910,10 +885,9 @@ main { display: block; padding: 2rem 0 3rem; }
   .nav-link.is-active,
   .nav-link.is-active:hover { border-left-color: var(--signal-orange); border-bottom-color: transparent; }
   .two-col-list { columns: 1; }
-  .page-content { padding: 1.5rem 1.1rem; }
+  .page-content { --page-inset: 1.1rem; padding: 1.5rem var(--page-inset); }
   .digital-page { padding: 0 0 1.5rem; }
-  .digital-hero { min-height: 0; padding: 2rem 1.2rem; background-position: 34% center; }
-  .digital-hero-copy { margin-left: 0; }
+  .digital-hero { background-position: 34% center; }
   .service-grid,
   .service-grid-two,
   .service-grid-three,
@@ -934,7 +908,7 @@ main { display: block; padding: 2rem 0 3rem; }
 
 @media (max-width: 360px) {
   .site-shell { padding: 0 0.45rem; }
-  .page-content { padding: 1.15rem 0.85rem; }
+  .page-content { --page-inset: 0.85rem; padding: 1.15rem var(--page-inset); }
   .digital-page { padding-bottom: 1rem; }
   .digital-page > :not(.digital-hero):not(.signal-cta):not(.method-band),
   .digital-page > .signal-cta,
@@ -942,14 +916,6 @@ main { display: block; padding: 2rem 0 3rem; }
     margin-left: 0.85rem;
     margin-right: 0.85rem;
   }
-  .digital-hero { padding: 1.5rem 0.9rem; }
-  .digital-hero h1 { font-size: clamp(1.75rem, 11vw, 2.35rem); }
-  .home-hero h1,
-  .rescue-page .digital-hero h1 { font-size: clamp(1.65rem, 8vw, 2.05rem); }
-  .infrastructure-page .digital-hero h1 { font-size: clamp(1.55rem, 7.2vw, 1.85rem); }
-  .automation-hero h1,
-  .standard-title.compact-title > h1.main-title { font-size: clamp(1.55rem, 7.2vw, 1.85rem); }
-  .standard-title > h1.main-title { font-size: clamp(1.65rem, 8vw, 2.05rem); }
   .service-card,
   .proof-card,
   .scope-panel,
@@ -973,19 +939,7 @@ main { display: block; padding: 2rem 0 3rem; }
 .cwai-header-actions { display: flex; flex-wrap: wrap; gap: .45rem 1rem; align-items: center; }
 .cwai-service-area { margin: 0 0 .65rem; overflow-wrap: anywhere; }
 
-.digital-page > .digital-hero {
-  --digital-inset: clamp(1.25rem, 4vw, 2.75rem);
-  min-height: 0;
-  padding: clamp(1.75rem, 4.5vw, 3rem) var(--digital-inset);
-}
-.digital-page > .digital-hero .digital-hero-copy {
-  width: min(100%, 44rem);
-  margin-inline: 0 auto;
-}
 .workflow-examples { grid-template-columns: minmax(0, 1fr); }
 .workflow-figure { margin: 1rem 0 0; }
 .workflow-figure img { display: block; width: 100%; height: auto; border-radius: .4rem; }
 .workflow-figure figcaption { margin-top: .6rem; color: var(--paper-dim); font-size: .875rem; }
-@media (max-width: 360px) {
-  .digital-page > .digital-hero { --digital-inset: .85rem; }
-}
