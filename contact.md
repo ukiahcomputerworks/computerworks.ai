@@ -1,13 +1,15 @@
 ---
 layout: page
-page_title: Contact Us
-title: Contact Us
+page_title: Talk Directly With a Senior Engineer in Ukiah
+title: Talk Directly With a Senior Engineer in Ukiah
 permalink: /contact/
 published: true
 page_class: standard-title
 ---
 
-<p>Call <a class="phone-cta" href="tel:7073918275">(707) 391-8275</a> or fill out the form below with any questions. Thank you.</p>
+<p>Talk directly with a senior engineer in Ukiah. Call <a class="phone-cta" href="tel:7073918275">(707) 391-8275</a> or send a note below. On-site work is available across Mendocino and Lake counties by arrangement.</p>
+<section class="cwai-content" aria-labelledby="contact-triage"><h2 id="contact-triage">How Can We Help?</h2><p>Include the service you need, what changed, and any deadline in your message.</p><ul>
+<li>Urgent server, network, or workstation help</li><li>Ongoing managed IT and infrastructure support</li><li>Cyber insurance or HIPAA technical readiness</li><li>Practical AI, automation, or subscription replacement</li><li>$399 48-Hour Website Rescue</li></ul></section>
 
 <div id="wufoo-z9cbgzd0wxkahu" class="contact-form"></div>
 <script type="text/javascript">

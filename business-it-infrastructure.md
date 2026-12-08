@@ -45,7 +45,7 @@ published: true
     <article class="service-card">
       <span class="card-number">05</span>
       <h2>Networks &amp; Firewalls</h2>
-      <p>Cisco, SonicWall, and mixed-vendor environments; routing, switching, firewall administration, VPN's, and the hard-to-isolate failures between them.</p>
+      <p>Cisco, SonicWall, and mixed-vendor environments; routing, switching, firewall administration, VPNs, and the hard-to-isolate failures between them.</p>
     </article>
     <article class="service-card">
       <span class="card-number">06</span>
@@ -76,7 +76,7 @@ published: true
   <div class="scope-grid">
     <section class="scope-panel scope-in">
       <p class="eyebrow">A strong fit</p>
-      <h2>Businesses That Need Reliable IT Support Without A Full Time IT</h2>
+      <h2>Senior IT Support Without a Full-Time IT Department</h2>
       <ul class="check-list">
         <li>Several interdependent Microsoft systems</li>
         <li>Virtualized or replicated servers</li>
@@ -106,6 +106,10 @@ published: true
     <p>Bringing decades of irreplaceable, hands-on experience to modern systems engineering. Grounded in foundational enterprise accreditations (MCSE for NT 4.0/2000, CNA, CCNA), my expertise isn't just historical, it’s an unbroken chain of active production management. I have a deep-rooted understanding of how networks are built from the ground up, providing a unique advantage in architecting, diagnosing, and securing sophisticated environments of today.</p>
   </section>
 
+<section class="cwai-content" id="insurance-and-continuity"><h2>Security and Recovery Capabilities</h2><div class="cwai-grid"><article class="service-card"><h3>Cyber Insurance and HIPAA Technical Safeguards</h3><p>We help answer technical questionnaires and scope improvements to MFA, endpoint protection, privileged access, and backup verification. We can document the controls in place for your insurer or compliance reviewer.</p></article>
+<article class="service-card"><h3>Independent Microsoft 365 Backup and Outage Continuity</h3><p>We evaluate independent backup for Exchange, SharePoint, and OneDrive, then plan how to verify restores. For on-premises systems, we can design UPS-assisted shutdown and recovery procedures for extended outages.</p></article></div></section><section class="cwai-content" id="engagement-options"><h2>Three Ways to Engage</h2><div class="cwai-grid"><article class="service-card"><h3>Ongoing Infrastructure Ownership</h3><p>Monthly care scoped to your systems and recovery needs, with backup and security requirements addressed up front.</p></article>
+<article class="service-card"><h3>Fixed-Scope Engineering Projects</h3><p>Quote a migration, firewall replacement, office move, or insurance-driven hardening project before work begins.</p></article>
+<article class="service-card"><h3>On-Demand Senior Engineering</h3><p>Request direct remote or on-site help for a failed system or a problem your IT staff needs a second set of eyes on.</p></article></div></section>
   <section class="signal-cta">
     <p class="eyebrow">NEED A COMPUTER EXPERT?</p>
     <h2>Tell Us What Changed, What Stopped Working, or What the Business Cannot Risk Losing.</h2>

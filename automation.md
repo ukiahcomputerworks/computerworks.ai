@@ -84,6 +84,7 @@ published: true
     </section>
   </div>
 
+<section class="cwai-content"><h2>Replace a Subscription With Tools You Already Use</h2><p>Before adding another invoicing, intake, or tracking subscription, we can check whether your existing Microsoft 365 and SharePoint licenses support the workflow. We identify any licensing or connector costs before quoting the build.</p></section>
   <section class="signal-cta">
     <p class="eyebrow">Start with the bottleneck</p>
     <h2>Stop Copying, Checking and Chasing.</h2>

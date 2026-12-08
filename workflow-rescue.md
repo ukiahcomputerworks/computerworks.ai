@@ -98,6 +98,7 @@ published: true
     </section>
   </div>
 
+<section class="cwai-content"><h2>Fixed-Scope Repair and Lower-Maintenance Website Options</h2><p>The 48-Hour Website Rescue starts at $399 for one site and up to five agreed repairs. If your business site mainly needs to share information and collect inquiries, we can also quote a static rebuild with fewer components to maintain. Hosting and ongoing work depend on your setup.</p></section>
   <section class="signal-cta">
     <p class="eyebrow">Have a short list of website problems?</p>
     <h2>Tell Us What Is Not Working.</h2>
