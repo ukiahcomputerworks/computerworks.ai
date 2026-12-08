@@ -18,20 +18,11 @@ published: true
 {% endcapture %}
   {% include page-hero.html body=hero_body %}
 
-  <section class="method-band rescue-process-story">
-    <div>
-      <p class="eyebrow">48-Hour Turnaround</p>
-      <h2>How the 48 Hours Work</h2>
-    </div>
-    <div>
-      <ol class="process-list process-list-dark">
-        <li><strong>Fit check.</strong> We confirm that the problem fits the Rescue scope and identify the access we need.</li>
-        <li><strong>Written scope.</strong> You receive the exact repair list and fixed price before work begins.</li>
-        <li><strong>Build and test.</strong> We preserve the current state, make the agreed changes, and test the customer path.</li>
-        <li><strong>Review and release.</strong> You see what changed and approve any production release.</li>
-      </ol>
-      <p class="fine-print">The 48-hour delivery window begins after the written scope is accepted and required access and materials are available. Third-party vendor delays and newly discovered security incidents may require a revised schedule.</p>
-    </div>
+  <section class="cwai-content" aria-label="How the 48 Hours Work">
+    <figure class="workflow-figure">
+      <img src="{{ site.baseurl }}/images/website-rescue-process.webp" width="2720" height="1530" loading="lazy" decoding="async" alt="Fit check, written scope and fixed price, build and test, then client approval before release. The 48-hour window starts after scope acceptance and receipt of access and materials. Vendor delays or newly discovered security incidents can change the schedule.">
+      <figcaption><a href="{{ site.baseurl }}/images/website-rescue-process.webp">View the 48-hour process graphic full size</a></figcaption>
+    </figure>
   </section>
 
   <div class="offer-summary">
@@ -46,29 +37,12 @@ published: true
     </div>
   </div>
 
-  <h2>Good Fits for a Rescue</h2>
-  <div class="service-grid">
-    <article class="service-card">
-      <span class="card-number">01</span>
-      <h3>Broken Customer Paths</h3>
-      <p>Contact, quote, or booking forms that fail; buttons that go nowhere; incorrect phone numbers; and leads that never reach the right person.</p>
-    </article>
-    <article class="service-card">
-      <span class="card-number">02</span>
-      <h3>Mobile and Browser Problems</h3>
-      <p>Pages that are hard to read on a phone, overlapping content, mixed-content warnings, and obvious layout failures in current browsers.</p>
-    </article>
-    <article class="service-card">
-      <span class="card-number">03</span>
-      <h3>Trust and Clarity Gaps</h3>
-      <p>Missing calls to action, unclear service information, neglected metadata, inaccessible basics, or an outdated first impression that undermines good work.</p>
-    </article>
-    <article class="service-card">
-      <span class="card-number">04</span>
-      <h3>Simple Workflow Handoffs</h3>
-      <p>A form that should send the right notification, create a clean spreadsheet row, or start a basic follow-up instead of becoming more manual work.</p>
-    </article>
-  </div>
+  <section class="cwai-content" aria-label="Common Website Issues We Fix">
+    <figure class="workflow-figure">
+      <img src="{{ site.baseurl }}/images/website-rescue-common-issues.webp" width="2720" height="1530" loading="lazy" decoding="async" alt="Website Rescue fixes broken customer paths, mobile and browser problems, trust and clarity gaps, and simple workflow handoffs such as form notifications, spreadsheet rows, and follow-ups.">
+      <figcaption><a href="{{ site.baseurl }}/images/website-rescue-common-issues.webp">View the common website issues graphic full size</a></figcaption>
+    </figure>
+  </section>
 
   <div class="scope-grid">
     <section class="scope-panel scope-in">
