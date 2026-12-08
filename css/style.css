@@ -958,3 +958,16 @@ main { display: block; padding: 2rem 0 3rem; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+
+.cwai-content { margin-block: clamp(1.75rem, 4vw, 3rem); }
+.cwai-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; margin-top: 1rem; }
+.cwai-grid .service-card { min-width: 0; }
+.cwai-grid h3 { margin-top: 0; }
+.cwai-faq details { margin-top: .6rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--surface); }
+.cwai-faq summary { padding: .75rem 1rem; cursor: pointer; font-weight: 600; }
+.cwai-faq summary::marker { color: var(--signal-cyan); }
+.cwai-faq details p { margin: 0; padding: 0 1rem .9rem; }
+.cwai-faq summary:focus-visible, .cwai-header-actions a:focus-visible { outline: 2px solid var(--signal-cyan); outline-offset: 2px; }
+.cwai-header-actions { display: flex; flex-wrap: wrap; gap: .45rem 1rem; align-items: center; }
+.cwai-service-area { margin: 0 0 .65rem; overflow-wrap: anywhere; }

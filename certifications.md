@@ -21,3 +21,8 @@ page_class: standard-title compact-title
   <li><figure><img src="/files/images/CCNA_1.png" alt="Historical Cisco Certified Network Associate badge" width="125" height="107" loading="lazy"><figcaption>Cisco Certified Network Associate</figcaption></figure></li>
   <li><figure><img src="/files/images/CompTIA.png" alt="Historical CompTIA certification badge" width="79" height="114" loading="lazy"><figcaption>Computer hardware foundation</figcaption></figure></li>
 </ul>
+
+
+<section class="cwai-content" id="production-stack"><h2>Modern Production Stack</h2><div class="cwai-grid"><article class="service-card"><h3>Microsoft Infrastructure</h3><p>Active Directory and Microsoft 365, Hyper-V, Windows Server, and Remote Desktop Services.</p></article>
+<article class="service-card"><h3>Networks and Endpoint Security</h3><p>SonicWall and Cisco firewalls, centralized patching, endpoint protection, and recovery planning.</p></article>
+<article class="service-card"><h3>Automation and Local AI</h3><p>Azure Logic Apps, Microsoft Graph, local language models, and edge computer vision.</p></article></div></section><p class="hero-actions"><a class="btn btn-signal" href="{{ site.baseurl }}/contact/">Discuss Your Environment</a></p>
