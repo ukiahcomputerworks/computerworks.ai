@@ -64,30 +64,19 @@ published: true
     </figure>
   </section>
 
-  <div class="scope-grid">
-    <section class="scope-panel scope-in">
-      <p class="eyebrow">Good starting points</p>
-      <h2>Bring Us One Recurring Frustration</h2>
-      <ul class="check-list">
-        <li>Your website form requires too much manual intervention and follow-up.</li>
-        <li>Your team has to manually rebuild the same spreadsheet from scratch using multiple files.</li>
-        <li>Staff are stuck retyping documents or receipts into a second system.</li>
-        <li>People are wasting time chasing basic status updates through endless email chains.</li>
-        <li>Work is falling through the cracks during a calendar, CRM, or Microsoft 365 handoff.</li>
-      </ul>
-    </section>
-    <section class="scope-panel scope-out">
-      <p class="eyebrow">Human judgment</p>
-      <h2>You Keep Control Where It Matters</h2>
-      <ul class="plain-list">
-        <li>You make the final call on financial, legal, safety, and personnel decisions.</li>
-        <li>You approve sensitive customer communications that require a human touch.</li>
-        <li>You authorize major production changes and critical data deletions.</li>
-        <li>You review flagged exceptions and anywhere the system is uncertain.</li>
-        <li>You maintain strict control over permissions, credentials, and final release approvals.</li>
-      </ul>
-    </section>
-  </div>
+  <section class="cwai-content" aria-label="Good starting points">
+    <figure class="workflow-figure">
+      <img src="{{ site.baseurl }}/images/automation-starting-points.webp" width="2720" height="1530" loading="lazy" decoding="async" alt="Five starting points for automation: manual form follow-up, rebuilding spreadsheets, retyping documents, chasing status by email, and missed handoffs between calendar, CRM, or Microsoft 365.">
+      <figcaption><a href="{{ site.baseurl }}/images/automation-starting-points.webp">View the starting points graphic full size</a></figcaption>
+    </figure>
+  </section>
+
+  <section class="cwai-content" aria-label="Human judgment">
+    <figure class="workflow-figure">
+      <img src="{{ site.baseurl }}/images/automation-human-judgment.webp" width="2720" height="1530" loading="lazy" decoding="async" alt="You retain control of critical decisions, sensitive communications, major changes and deletions, exception reviews, and permissions, credentials, and release approvals.">
+      <figcaption><a href="{{ site.baseurl }}/images/automation-human-judgment.webp">View the human judgment graphic full size</a></figcaption>
+    </figure>
+  </section>
 
 <section class="cwai-content"><h2>Replace a Subscription With Tools You Already Use</h2><p>Before adding another invoicing, intake, or tracking subscription, we can check whether your existing Microsoft 365 and SharePoint licenses support the workflow. We identify any licensing or connector costs before quoting the build.</p></section>
   <section class="signal-cta">
