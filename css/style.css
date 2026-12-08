@@ -166,7 +166,7 @@ p { margin: 0 0 1em; }
     linear-gradient(135deg, var(--space-black) 0%, var(--panel-violet) 52%, var(--space-black) 100%);
   border-bottom: 1px solid var(--signal-border);
   text-align: center;
-  padding: 0 1.25rem;
+  padding: .5rem 1.25rem;
 }
 
 .logo-banner::after {
@@ -183,9 +183,10 @@ p { margin: 0 0 1em; }
   z-index: 1;
   height: auto;
   width: 100%;
-  max-width: 510px;
+  max-width: 480px;
   object-fit: contain;
-  margin: 0 auto max(-27px, -5vw);
+  display: block;
+  margin: 0 auto;
   filter: drop-shadow(0 10px 22px var(--black-32));
 }
 
@@ -897,7 +898,7 @@ main { display: block; padding: 2rem 0 3rem; }
 @media (max-width: 680px) {
   body { background-attachment: scroll; }
   .site-shell { padding: 0 0.75rem; }
-  .logo-banner { padding: 0 0.75rem; }
+  .logo-banner { padding: .4rem .75rem; }
   /* Keep the complete ComputerWorks.AI logo mark visible on narrow screens. */
   .brand-logo { max-width: 330px; margin-bottom: 0; }
   .site-header-inner { flex-wrap: wrap; justify-content: center; text-align: center; }
