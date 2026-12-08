@@ -1,5 +1,6 @@
 ---
 layout: page
+hero_label: "Windows, Mac, and Browsers"
 page_title: Tweaks for Your Computer
 title: Everyday Computer Tips
 permalink: /tips/

@@ -1,10 +1,11 @@
 ---
 layout: page
+hero_label: "Mendocino County Businesses and Organizations"
 page_title: Maintaining Many Satisfied Customers!
 title: Our Clientele
 permalink: /clientele/
 published: true
-page_class: standard-title clientele-page
+page_class: clientele-page
 ---
 
 <h2>Supporting Mendocino County's Daily Operations</h2>

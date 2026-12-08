@@ -1,5 +1,6 @@
 ---
 layout: page
+hero_label: "Website Directory"
 page_title: Site Map
 title: Site Map
 permalink: /sitemap/

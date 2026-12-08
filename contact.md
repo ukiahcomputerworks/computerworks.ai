@@ -1,10 +1,10 @@
 ---
 layout: page
+hero_label: "Contact ComputerWorks.AI"
 page_title: Talk Directly With a Senior Engineer in Ukiah
 title: Talk Directly With a Senior Engineer in Ukiah
 permalink: /contact/
 published: true
-page_class: standard-title
 ---
 
 <p>Talk directly with a senior engineer in Ukiah. Call <a class="phone-cta" href="tel:7073918275">(707) 391-8275</a> or send a note below. On-site work is available across Mendocino and Lake counties by arrangement.</p>

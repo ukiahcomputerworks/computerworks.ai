@@ -1,5 +1,6 @@
 ---
 layout: page
+hero_label: "Local Recognition"
 title: Awards
 permalink: /awards/
 published: true
