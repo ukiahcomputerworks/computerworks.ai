@@ -57,20 +57,11 @@ published: true
     </article>
   </div>
 
-  <section class="cwai-content cwai-faq" aria-label="Our automation method">
+  <section class="cwai-content" aria-label="Our automation method">
     <figure class="workflow-figure">
-      <img src="{{ site.baseurl }}/images/automation-method.webp" width="2720" height="1530" loading="lazy" decoding="async" alt="Four connected stages of our automation method. The complete text is available below.">
+      <img src="{{ site.baseurl }}/images/automation-method.webp" width="2720" height="1530" loading="lazy" decoding="async" alt="Four steps for reliable automation: map inputs, approvals, exceptions, and ownership; build one measurable improvement; test bad inputs; hand over instructions, review points, and rollback controls.">
       <figcaption><a href="{{ site.baseurl }}/images/automation-method.webp">View the automation method graphic full size</a></figcaption>
     </figure>
-    <details>
-      <summary>Read the four steps</summary>
-      <ol>
-        <li><strong>Map the actual work.</strong> We learn the inputs, exceptions, approvals, and who ultimately owns the result.</li>
-        <li><strong>Build the shortest useful path.</strong> We deliver one measurable improvement to your daily operations before expanding the scope.</li>
-        <li><strong>Test bad inputs deliberately.</strong> We challenge the workflow with missing fields, duplicates, conflicting formats, and plausible wrong answers.</li>
-        <li><strong>Transfer ownership.</strong> You get plain-language instructions, clear review points, a safe rollback path, and total control of the system.</li>
-      </ol>
-    </details>
   </section>
 
   <div class="scope-grid">
