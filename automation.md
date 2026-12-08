@@ -41,8 +41,8 @@ published: true
       <p>You wrap up a meeting over coffee, pay the tab, and snap a quick photo of the receipt before leaving the table. By the time you walk out the door, the system has already read the crinkled paper, calculated the tax, and pushed the expense straight into your accounting software. If a line item looks strange, it simply sets it aside for a quick review later. No shoebox full of receipts at tax time, and zero manual data entry.</p>
       <p class="proof-result">Result: you spend less time entering data while keeping judgment calls visible.</p>
       <figure class="workflow-figure">
-        <img src="{{ site.baseurl }}/images/automation-receipt-expenses.webp" width="2048" height="1152" loading="lazy" decoding="async" alt="A receipt photo is read and routed to accounting or a human review queue.">
-        <figcaption>Illustration of receipt capture, extraction, and routing to accounting or review. <a href="{{ site.baseurl }}/images/automation-receipt-expenses.webp">View full size</a></figcaption>
+        <img src="{{ site.baseurl }}/images/automation-receipt-expenses.webp?v=dark" width="2720" height="1530" loading="lazy" decoding="async" alt="A receipt photo is read and routed to accounting or a human review queue.">
+        <figcaption>Illustration of receipt capture, extraction, and routing to accounting or review. <a href="{{ site.baseurl }}/images/automation-receipt-expenses.webp?v=dark">View full size</a></figcaption>
       </figure>
     </article>
     <article class="proof-card">
@@ -51,8 +51,8 @@ published: true
       <p>Before: You spend two to three hours every month clicking through calendar appointments, copy-pasting descriptions and times into your billing software line by line.</p>
       <p class="proof-result">After: An automated API pipeline grabs your monthly calendar and instantly generates itemized draft invoices for every client. Instead of doing data entry, you simply log in, spend 15 minutes reviewing the drafts, and hit send. You keep complete control over the final invoice, but you get your afternoon back.</p>
       <figure class="workflow-figure">
-        <img src="{{ site.baseurl }}/images/automation-draft-invoices.webp" width="2048" height="1152" loading="lazy" decoding="async" alt="Calendar appointments feed an invoice-drafting workflow, followed by a human review before sending.">
-        <figcaption>Illustration of calendar-to-draft invoicing. Review times shown are examples. <a href="{{ site.baseurl }}/images/automation-draft-invoices.webp">View full size</a></figcaption>
+        <img src="{{ site.baseurl }}/images/automation-draft-invoices.webp?v=dark" width="2720" height="1530" loading="lazy" decoding="async" alt="Calendar appointments feed an invoice-drafting workflow, followed by a human review before sending.">
+        <figcaption>Illustration of calendar-to-draft invoicing. Review times shown are examples. <a href="{{ site.baseurl }}/images/automation-draft-invoices.webp?v=dark">View full size</a></figcaption>
       </figure>
     </article>
   </div>
