@@ -986,6 +986,6 @@ main { display: block; padding: 2rem 0 3rem; }
 .workflow-figure { margin: 1rem 0 0; }
 .workflow-figure img { display: block; width: 100%; height: auto; border-radius: .4rem; }
 .workflow-figure figcaption { margin-top: .6rem; color: var(--paper-dim); font-size: .875rem; }
-@media (max-width: 38rem) {
+@media (max-width: 360px) {
   .digital-page > .digital-hero { --digital-inset: .85rem; }
 }
