@@ -35,4 +35,4 @@ page_class: clientele-page
 <li><a href="https://www.yokayowineco.com/" target="_blank" rel="noopener" title="Network Support">Yokayo Wine Co.</a></li></ul></section>
 </div>
 <h2>Want to Discuss Your Environment?</h2><p>Tell us what your team relies on and where you need help.</p>
-<p class="hero-actions"><a class="btn btn-signal" href="{{ site.baseurl }}/contact/">Discuss Your Environment</a></p>
+<p class="hero-actions"><a class="btn btn-signal" href="{{ site.baseurl }}/contact/">Discuss Your Environment</a><a class="btn btn-ghost" href="tel:+17073918275">Call (707) 391-8275</a></p>

@@ -6,5 +6,90 @@
   <meta name="keywords" content="Microsoft Server Support Ukiah, Active Directory Recovery, Exchange Microsoft 365 Support, Hyper-V RDS Mendocino County, Network Firewall Support, Acronis Backup Recovery, IT Support Ukiah CA">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="{{ page.url | replace:'index.html','' | prepend: site.baseurl | prepend: site.url }}">
-  <link rel="stylesheet" href="{{ "/css/style.css?v=shared-page-hero-2" | prepend: site.baseurl }}">
+  <link rel="stylesheet" href="{{ "/css/style.css?v=20261208" | prepend: site.baseurl }}">
+{% if page.url == "/" or page.url == "/contact/" %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ProfessionalService",
+    "name": "ComputerWorks.AI",
+    "url": "https://www.computerworks.ai/",
+    "telephone": "+1-707-391-8275",
+    "foundingDate": "2006",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Ukiah",
+      "addressRegion": "CA",
+      "postalCode": "95482",
+      "addressCountry": "US"
+    },
+    "areaServed": [
+      { "@type": "City", "name": "Ukiah" },
+      { "@type": "City", "name": "Willits" },
+      { "@type": "Place", "name": "Brooktrails" },
+      { "@type": "Place", "name": "Redwood Valley" },
+      { "@type": "Place", "name": "Calpella" },
+      { "@type": "Place", "name": "Talmage" },
+      { "@type": "Place", "name": "Hopland" },
+      { "@type": "City", "name": "Lakeport" },
+      { "@type": "City", "name": "Clearlake" },
+      { "@type": "AdministrativeArea", "name": "Mendocino County" },
+      { "@type": "AdministrativeArea", "name": "Lake County" }
+    ],
+    "knowsAbout": [
+      "Managed IT Services",
+      "Windows Server and Hyper-V Infrastructure",
+      "Microsoft 365 Administration and Backup",
+      "Cyber Insurance and HIPAA Security Hardening",
+      "Network Firewalls and Dual-WAN Failover",
+      "Business Workflow Automation and Azure Logic Apps",
+      "On-Premise Local AI Deployment",
+      "Static Website Rescue and Modernization"
+    ],
+    "priceRange": "$$"
+  }
+  </script>
+{% endif %}
+{% if page.url == "/" %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Are you based in Ukiah?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. We work from Ukiah and have supported Mendocino County organizations on site since 2006. Ask about on-site availability for your location."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Do we need a managed IT contract?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. We take on standalone server rescues, firewall upgrades, cyber insurance remediation, and website repairs. We agree on scope before work starts."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can you help with a cyber insurance renewal or HIPAA review?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "We can help document and implement technical safeguards such as MFA, endpoint protection, access controls, and backup testing. Tell us what your insurer or reviewer has requested."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What does practical AI and automation look like?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "We connect the tools you already use to reduce retyping, process incoming files, or prepare drafts for review. We can also evaluate whether a local AI deployment fits your privacy and hardware needs."
+        }
+      }
+    ]
+  }
+  </script>
+{% endif %}
 </head>
