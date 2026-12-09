@@ -20,57 +20,61 @@ published: true
 
   <p class="section-lead">Computer Works builds long-term relationships face to face. We learn how each client operates, work on-site when the situation calls for it, and stay accountable as the environment changes instead of treating the business like another ticket in a remote help-desk queue.</p>
 
-  <div class="service-grid service-grid-two">
-    <article class="service-card service-card-featured">
-      <span class="card-number">01</span>
-      <h2>Active Directory, DNS &amp; DHCP</h2>
-      <p>Domain controller health, authentication failures, replication and name-resolution problems, DNS and DHCP troubleshooting, and Active Directory disaster recovery.</p>
-    </article>
-    <article class="service-card">
-      <span class="card-number">02</span>
-      <h2>Exchange &amp; Microsoft 365</h2>
-      <p>Long-term Exchange administration, swing migrations, version upgrades, hybrid-era transitions, and continued Microsoft 365 management.</p>
-    </article>
-    <article class="service-card">
-      <span class="card-number">03</span>
-      <h2>Hyper-V &amp; Windows Server</h2>
-      <p>Multi-host Hyper-V environments, replicated Microsoft server virtual machines, host and guest maintenance, recovery planning, and controlled upgrades.</p>
-    </article>
-    <article class="service-card">
-      <span class="card-number">04</span>
-      <h2>Remote Desktop Services</h2>
-      <p>Remote Desktop Services deployments, high-availability design, supporting infrastructure, access troubleshooting, and ongoing operational care.</p>
-    </article>
-    <article class="service-card">
-      <span class="card-number">05</span>
-      <h2>Networks &amp; Firewalls</h2>
-      <p>Cisco, SonicWall, and mixed-vendor environments; routing, switching, firewall administration, VPNs, and the hard-to-isolate failures between them.</p>
-    </article>
-    <article class="service-card">
-      <span class="card-number">06</span>
-      <h2>Patching, Diagnostics &amp; Endpoint Security</h2>
-      <p>Centralized patch operations, targeted script deployment, fleet-wide diagnostic gathering, and administration across different antivirus and endpoint-security products.</p>
-    </article>
-  </div>
-
-  <section class="operations-band">
-    <div>
-      <p class="eyebrow">07</p>
-      <h2>Complete Back-End Network Analysis</h2>
-    </div>
-    <p>Our management tooling can deploy purpose-built scripts and collect consistent diagnostic information across many systems at once. That turns a scattered manual investigation into a controlled technical process, helping us isolate patterns, verify conditions, and complete large jobs with less disruption.</p>
+  <section class="cwai-content" aria-label="Active Directory, DNS &amp; DHCP">
+    <figure class="workflow-figure">
+      <img src="{{ site.baseurl }}/images/infrastructure-active-directory.webp" width="2720" height="1530" loading="lazy" decoding="async" alt="Domain controller health and replication, authentication failures, DNS and DHCP troubleshooting, and Active Directory disaster recovery.">
+      <figcaption><a href="{{ site.baseurl }}/images/infrastructure-active-directory.webp" aria-label="View Active Directory, DNS &amp; DHCP graphic full size">View full size</a></figcaption>
+    </figure>
   </section>
 
-  <div class="method-band">
-    <div>
-      <p class="eyebrow">08</p>
-      <h2>Disaster Recovery and Backup Monitoring</h2>
-    </div>
-    <div>
-      <p>Computer Works favors image-based backup systems because a speedy recovery can be the difference between inconvenience and business-threatening loss.</p>
-      <p>Backup responsibility includes understanding what must be protected, watching for failures, and having a rapid route to recovery when servers, storage, or software stop cooperating.</p>
-    </div>
-  </div>
+  <section class="cwai-content" aria-label="Exchange &amp; Microsoft 365">
+    <figure class="workflow-figure">
+      <img src="{{ site.baseurl }}/images/infrastructure-exchange-microsoft-365.webp" width="2720" height="1530" loading="lazy" decoding="async" alt="Exchange administration, swing migrations, version upgrades, hybrid transitions, and Microsoft 365 management.">
+      <figcaption><a href="{{ site.baseurl }}/images/infrastructure-exchange-microsoft-365.webp" aria-label="View Exchange &amp; Microsoft 365 graphic full size">View full size</a></figcaption>
+    </figure>
+  </section>
+
+  <section class="cwai-content" aria-label="Hyper-V &amp; Windows Server">
+    <figure class="workflow-figure">
+      <img src="{{ site.baseurl }}/images/infrastructure-hyper-v-windows-server.webp" width="2720" height="1530" loading="lazy" decoding="async" alt="Multi-host Hyper-V, replication of Windows Server virtual machines, host and guest maintenance, recovery planning, and controlled upgrades.">
+      <figcaption><a href="{{ site.baseurl }}/images/infrastructure-hyper-v-windows-server.webp" aria-label="View Hyper-V &amp; Windows Server graphic full size">View full size</a></figcaption>
+    </figure>
+  </section>
+
+  <section class="cwai-content" aria-label="Remote Desktop Services">
+    <figure class="workflow-figure">
+      <img src="{{ site.baseurl }}/images/infrastructure-remote-desktop-services.webp" width="2720" height="1530" loading="lazy" decoding="async" alt="Remote Desktop Services deployments, high availability, supporting infrastructure, access troubleshooting, and ongoing maintenance.">
+      <figcaption><a href="{{ site.baseurl }}/images/infrastructure-remote-desktop-services.webp" aria-label="View Remote Desktop Services graphic full size">View full size</a></figcaption>
+    </figure>
+  </section>
+
+  <section class="cwai-content" aria-label="Networks &amp; Firewalls">
+    <figure class="workflow-figure">
+      <img src="{{ site.baseurl }}/images/infrastructure-networks-firewalls.webp" width="2720" height="1530" loading="lazy" decoding="async" alt="Cisco, SonicWall, and mixed-vendor networks, including routing, switching, firewalls, VPNs, and cross-system troubleshooting.">
+      <figcaption><a href="{{ site.baseurl }}/images/infrastructure-networks-firewalls.webp" aria-label="View Networks &amp; Firewalls graphic full size">View full size</a></figcaption>
+    </figure>
+  </section>
+
+  <section class="cwai-content" aria-label="Patching, Diagnostics &amp; Endpoint Security">
+    <figure class="workflow-figure">
+      <img src="{{ site.baseurl }}/images/infrastructure-patching-endpoint-security.webp" width="2720" height="1530" loading="lazy" decoding="async" alt="Centralized patching, targeted script deployment, fleet-wide diagnostics, and administration of antivirus and endpoint security products.">
+      <figcaption><a href="{{ site.baseurl }}/images/infrastructure-patching-endpoint-security.webp" aria-label="View Patching, Diagnostics &amp; Endpoint Security graphic full size">View full size</a></figcaption>
+    </figure>
+  </section>
+
+  <section class="cwai-content" aria-label="Complete Back-End Network Analysis">
+    <figure class="workflow-figure">
+      <img src="{{ site.baseurl }}/images/infrastructure-network-analysis.webp" width="2720" height="1530" loading="lazy" decoding="async" alt="Purpose-built scripts collect consistent diagnostics across multiple systems to isolate patterns and verify conditions with less disruption.">
+      <figcaption><a href="{{ site.baseurl }}/images/infrastructure-network-analysis.webp" aria-label="View Complete Back-End Network Analysis graphic full size">View full size</a></figcaption>
+    </figure>
+  </section>
+
+  <section class="cwai-content" aria-label="Disaster Recovery and Backup Monitoring">
+    <figure class="workflow-figure">
+      <img src="{{ site.baseurl }}/images/infrastructure-disaster-recovery.webp" width="2720" height="1530" loading="lazy" decoding="async" alt="Image-based backups, protection of critical systems, monitoring for backup failures, and rapid recovery for servers, storage, and software.">
+      <figcaption><a href="{{ site.baseurl }}/images/infrastructure-disaster-recovery.webp" aria-label="View Disaster Recovery and Backup Monitoring graphic full size">View full size</a></figcaption>
+    </figure>
+  </section>
 
   <div class="scope-grid">
     <section class="scope-panel scope-in">
