@@ -926,3 +926,45 @@ main { display: block; padding: 2rem 0 3rem; }
 .workflow-figure { margin: 1rem 0 0; }
 .workflow-figure img { display: block; width: 100%; height: auto; border-radius: .4rem; }
 .workflow-figure figcaption { margin-top: .6rem; color: var(--paper-dim); font-size: .875rem; }
+
+.home-single-service + .home-single-service { margin-top: 1.5rem; }
+
+.cwai-select-label {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: var(--signal-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.cwai-select {
+  width: 100%;
+  max-width: 100%;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--signal-border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--paper);
+  font-family: var(--font-body);
+  font-size: 1rem;
+}
+.cwai-select:focus-visible {
+  outline: 2px solid var(--signal-cyan);
+  outline-offset: 2px;
+}
+.cwai-triage-note {
+  margin-top: 0.85rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--signal-cyan);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--paper);
+  font-size: 0.95rem;
+}
+.cwai-triage-note.is-urgent {
+  border-left-color: var(--signal-orange);
+  background: var(--sunset-orange-20);
+}
