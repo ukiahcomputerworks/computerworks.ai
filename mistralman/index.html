@@ -13,8 +13,8 @@
   #hud { width:100%; display:flex; justify-content:space-between; margin-bottom:6px; font-size:13px; font-weight:bold; flex-wrap:wrap; gap:6px; }
   #hud span { color:#0ff; }
   #lives { display:flex; gap:4px; }
-  .life { width:16px; height:16px; background:#ffe600; clip-path:polygon(100% 0,100% 100%,50% 65%,0 100%,0 0); }
-  #overlay { position:absolute; inset:0; background:rgba(5,5,20,.94); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:16px; overflow:auto; }
+  .life { width:16px; height:16px; background:#ffe600; border-radius:50%; flex:0 0 auto; }
+  #overlay { position:absolute; top:0; left:0; width:608px; height:100%; background:rgba(5,5,20,.94); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:16px; overflow:auto; }
   #overlay.hidden { display:none; }
   .btn { background:#ffe600; color:#000; border:none; padding:10px 24px; font-family:monospace; font-weight:bold; font-size:16px; cursor:pointer; margin:6px; letter-spacing:2px; }
   .btn:hover { background:#fff; }
@@ -44,7 +44,6 @@
   <div id="overlay"></div>
 </div>
 <script>
-const TILE = 32, COLS = 19, ROWS = 21;
 const PacManAudio = (() => {
   let ctx = null, isKa = false, loopOsc = null, loopLfo = null, loopTimer = null, muted = false, activeLoop = '';
   function init() {
@@ -195,6 +194,7 @@ const PacManAudio = (() => {
     }
   };
 })();
+const TILE = 32, COLS = 19, ROWS = 21;
 const cv = document.getElementById('cv');
 cv.width = COLS * TILE; cv.height = ROWS * TILE;
 const ctx = cv.getContext('2d');
@@ -206,74 +206,76 @@ const hudDiff = document.getElementById('hud-diff');
 const livesEl = document.getElementById('lives');
 
 // ---- Half-maze definitions (10 chars each, mirrored to 19) ----
+// Each left half is 9 chars + 1 center char. Center column and horizontal
+// corridors are guaranteed open so every region BFS-connects left/center/right.
 const MAZE_HALF = [
   [
     "##########",
-    "#........#",
-    "#.#######.",
-    "#o#...#..#",
-    "#.#.#.#.##",
+    "#.........",
+    "#.##.####.",
+    "#o#...#...",
+    "#.#.#.#.#.",
     "#...#...#.",
     "###.#.###.",
     "#...#...#.",
     "#.###.###.",
-    "#o......#.",
+    ".........#",
     "###.#####.",
     "#...#...#.",
     "#.#.#.#.#.",
     "#.#...#.#.",
     "#.#####.#.",
-    "#o......#.",
-    "####.#####",
-    "#........#",
+    "#o........",
+    "####.###.#",
+    "#.........",
     "#.#######.",
-    "#o#...#..#",
+    "#o........",
     "##########"
   ],
   [
     "##########",
-    "#o......#.",
+    "#o........",
     "#.##.####.",
-    "#....#...#",
-    "##.#.#.#.#",
+    "#....#....",
+    "##.#.#.#..",
     "#..#...#.#",
-    "#.##.#.#.#",
-    "#...#.#.#.",
+    "#.##.#.#..",
+    "#...#.#...",
     "###.#.#.#.",
-    "#...#...#.",
-    "#.#####.#.",
-    "#o......#.",
+    ".........#",
+    "#.####....",
+    "#o........",
     "#####.####",
     "#...#....#",
     "#.#.#.##.#",
-    "#...#..#.#",
+    "#...#..#..",
     "##.##.##.#",
     "#......#.#",
-    "#.#######.",
-    "#o......#.",
+    "#.######..",
+    "#o........",
     "##########"
   ],
   [
     "##########",
-    "#o##.#.##.",
+    "#o##.#.#..",
     "#.#..#..#.",
-    "#.##.#.##.",
-    "#....#...#",
-    "##.#.#.#.#",
-    "#..#...#.#",
-    "#.##.#.#.#",
+    "#.##.#.#..",
+    "#....#....",
+    "##.#.#.#..",
+    "#..#...#..",
+    "#.##.#.#..",
     "#...#.#.#.",
-    "###.#.#.#.",
+    ".........#",
     "#...#...#.",
-    "#.#####.#.",
-    "#o##.#.##.",
+    "#.##......",
+    "#o##.#.#..",
     "#.#..#..#.",
-    "##.##.##.#",
-    "#...#..#.#",
-    "#.##.#.##.",
-    "#....#...#",
-    "#.##.####.",
-    "#o......#.",
+    "##.##.#...",
+    "#...#.....",
+    "#.##.#.#..",
+    "#....#....",
+    "#.##.###..",
+    "#o........",
     "##########"
   ]
 ];
@@ -323,7 +325,7 @@ let state = 'start';
 let score = 0, lives = 3, level = 1;
 let diff = 'Normal';
 let pelletsLeft = 0, totalLevelPellets = 1, readyTimer = 0, frightened = 0, combo = 0, comboTimer = 0;
-let grid = [], pacRow = 10, pacCol = 9, spawnPos = { r: 10, c: 9 };
+let grid = [], pacRow = 15, pacCol = 9, spawnPos = { r: 15, c: 9 };
 let pacDir = { dr: 0, dc: 0 }, bufferedDir = { dr: 0, dc: 0 };
 let pacStep = 0, ghostAcc = 0, ghosts = [], ghostTimer = 0;
 let paused = false;
@@ -334,10 +336,54 @@ const DIFF = {
   Hard:   { speed: 3.9, fright: 3.5, mult: 1.5 }
 };
 const GHOST_COLORS = ['#f33', '#f9f', '#3cf', '#fc3'];
+const GHOST_HOME = { r: 9, c: 9 };
+const PAC_SPAWN = { r: 15, c: 9 };
+// Ghost house door (pink '-'): blocked for Pac-Man, passable for ghosts.
+const GHOST_DOOR = { r: 8, c: 9 };
 
 // ---- Maze building ----
 function buildGrid(lvl) {
-  return MAZES[lvl - 1].map(r => r.split(''));
+  // Start from the symmetric base maze, then stamp in the centered ghost house
+  // and open tunnels / bottom escapes so every design stays BFS-connected.
+  const base = MAZES[lvl - 1].map(r => r.split(''));
+  const g = base;
+  // Centered ghost house: rows 8-10, cols 7-11, door at (8,9), solid floor (10,7..11).
+  for (let c = 7; c <= 11; c++) {
+    g[10][c] = '#';
+    if (c !== 9) g[8][c] = '#';
+  }
+  g[8][9] = '-';
+  g[9][7] = '#';
+  g[9][11] = '#';
+  // Open Ghost House interior home base and tile above door.
+  g[9][8] = ' ';
+  g[9][9] = ' ';
+  g[9][10] = ' ';
+  g[7][9] = ' ';
+  // Open row-9 wrap tunnels at both horizontal edges.
+  g[9][0] = '.';
+  g[9][18] = '.';
+  g[9][1] = '.';
+  g[9][17] = '.';
+  // Bottom-row escapes at both ends, connecting into row 19 corridor (outer border stays solid #).
+  g[18][1] = '.';
+  g[18][17] = '.';
+  g[19][1] = '.';
+  g[19][17] = '.';
+  // Owner edits: row 15 (6 from bottom) cols 8,9,10; rows 3,4 (18,17 from bottom) col 9;
+  // row 1 (20 from bottom) col 9; row 2 (19 from bottom) cols 4 & 14;
+  // row 7 (14 from bottom) cols 8 & 10.
+  g[15][8] = '.';
+  g[15][9] = '.';
+  g[15][10] = '.';
+  g[3][9] = '.';
+  g[4][9] = '.';
+  g[1][9] = '.';
+  g[2][4] = '.';
+  g[2][14] = '.';
+  g[7][8] = '.';
+  g[7][10] = '.';
+  return g;
 }
 function isWall(r, c) {
   if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return true;
@@ -349,50 +395,42 @@ function walkable(r, c) {
   const ch = grid[r][c];
   return ch !== '#' && ch !== '-';
 }
+// Ghosts may pass the pink door; Pac-Man may not.
+function ghostWalkable(r, c) {
+  if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return false;
+  const ch = grid[r][c];
+  return ch !== '#';
+}
 
 // ---- Ghost spawn spots ----
 function findGhostSpots() {
-  const spots = [];
-  const preferred = [
-    { r: 9, c: 9 }, { r: 10, c: 8 }, { r: 10, c: 10 }, { r: 11, c: 9 }
-  ];
-  for (const p of preferred) {
-    if (walkable(p.r, p.c) && !spots.some(s => s.r === p.r && s.c === p.c)) {
-      spots.push({ r: p.r, c: p.c });
-    }
-  }
-  outer: for (let rr = 7; rr <= 13; rr++) {
-    for (let cc = 6; cc <= 12; cc++) {
-      if (spots.length >= 4) break outer;
-      if (walkable(rr, cc) && !spots.some(s => s.r === rr && s.c === cc)) {
-        spots.push({ r: rr, c: cc });
+  return [
+    { r: 9, c: 9 }, { r: 9, c: 8 }, { r: 9, c: 10 }, { r: 7, c: 9 }
+  ].map(p => {
+    // (7,9) sits just above the door; if the base maze made it a wall, nudge
+    // the ghost to the nearest open tile near the house.
+    if (walkable(p.r, p.c)) return p;
+    for (let rr = 7; rr <= 10; rr++) {
+      for (let cc = 7; cc <= 11; cc++) {
+        if (walkable(rr, cc)) return { r: rr, c: cc };
       }
     }
-  }
-  return spots;
+    return { r: 9, c: 9 };
+  });
 }
 
 // ---- Level loading ----
 function loadLevel(lvl) {
   level = lvl;
   grid = buildGrid(lvl);
-  // Find spawn: center column 9 on a row that is walkable after mirroring.
-  // Scan rows near center for a walkable tile at column 9; fallback: any walkable tile.
-  let sp = null;
-  for (let rr = 10; rr >= 8 && !sp; rr--) {
-    if (grid[rr] && grid[rr][9] && grid[rr][9] !== '#' && grid[rr][9] !== '-') sp = { r: rr, c: 9 };
-  }
-  if (!sp) {
-    outer: for (let rr = 9; rr <= 12; rr++) {
-      for (let cc = 8; cc <= 10; cc++) {
-        if (grid[rr][cc] !== '#' && grid[rr][cc] !== '-') { sp = { r: rr, c: cc }; break outer; }
-      }
+  spawnPos = { ...PAC_SPAWN };
+  // Ensure Pac-Man spawn is open; clear any pellet under him.
+  if (isWall(spawnPos.r, spawnPos.c)) {
+    // Fall back: nearest open tile in lower-center column.
+    for (let rr = 15; rr >= 12; rr--) {
+      if (!isWall(rr, 9)) { spawnPos = { r: rr, c: 9 }; break; }
     }
   }
-  if (!sp) sp = { r: 10, c: 9 };
-  spawnPos = { ...sp };
-  // Clear spawn tile ( pellet/power pellet removal must decrement count consistently:
-  // we count pellets AFTER clearing spawn, so clearing never leaves pelletsLeft stale).
   grid[spawnPos.r][spawnPos.c] = ' ';
   pelletsLeft = 0;
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
@@ -405,7 +443,7 @@ function loadLevel(lvl) {
   pacStep = 0; ghostAcc = 0;
   const spots = findGhostSpots();
   ghosts = spots.map((s, i) => ({
-    r: s.r, c: s.c, color: GHOST_COLORS[i], dr: 0, dc: 0
+    r: s.r, c: s.c, color: GHOST_COLORS[i], dr: 0, dc: 0, eaten: false
   }));
   frightened = 0; combo = 0; comboTimer = 0; ghostTimer = 1.0;
   paused = false;
@@ -436,14 +474,17 @@ function resetPositions() {
   pacStep = 0; ghostAcc = 0;
   const spots = findGhostSpots();
   ghosts.forEach((g, i) => {
-    if (spots[i]) { g.r = spots[i].r; g.c = spots[i].c; g.dr = 0; g.dc = 0; }
+    if (spots[i]) { g.r = spots[i].r; g.c = spots[i].c; g.dr = 0; g.dc = 0; g.eaten = false; }
   });
   frightened = 0; combo = 0; comboTimer = 0;
   ghostTimer = 1.5;
 }
 
 function syncAudioLoop() {
-  if (state !== 'play' || paused || readyTimer > 0 || PacManAudio.isMuted()) { PacManAudio.stopLoops(); return; }
+  if (state !== 'play' || paused || readyTimer > 0 || PacManAudio.isMuted()) {
+    PacManAudio.stopLoops();
+    return;
+  }
   if (ghosts.some(g => g.eaten)) PacManAudio.startEyes();
   else if (frightened > 0) PacManAudio.startScared();
   else {
@@ -455,8 +496,6 @@ function syncAudioLoop() {
 // ---- Next level ----
 function nextLevel() {
   if (level >= 3) {
-    readyTimer = 0;
-    PacManAudio.stopLoops();
     showVictory();
   } else {
     loadLevel(level + 1);
@@ -471,7 +510,7 @@ function tryPacStep() {
   for (const d of dirs) {
     if (d.dr === 0 && d.dc === 0) continue;
     let nr = pacRow + d.dr, nc = pacCol + d.dc;
-    if (d.dc !== 0) nc = (nc + COLS) % COLS;
+    if (d.dc !== 0) nc = ((nc % COLS) + COLS) % COLS;
     if (!isWall(nr, nc)) {
       pacRow = nr; pacCol = nc;
       pacDir = { ...d };
@@ -496,12 +535,75 @@ function tryPacStep() {
   }
 }
 
+// ---- BFS pathfinding for eaten ghosts returning to the house ----
+function bfsNextStep(fromR, fromC, toR, toC) {
+  const key = (r, c) => r * COLS + c;
+  const start = key(fromR, fromC), goal = key(toR, toC);
+  const prev = new Map();
+  const q = [[fromR, fromC]];
+  prev.set(start, null);
+  while (q.length) {
+    const [r, c] = q.shift();
+    if (key(r, c) === goal) break;
+    for (const d of [{dr:-1,dc:0},{dr:1,dc:0},{dr:0,dc:-1},{dr:0,dc:1}]) {
+      let nr = r + d.dr, nc = c + d.dc;
+      if (d.dc !== 0) nc = ((nc % COLS) + COLS) % COLS;
+      if (!ghostWalkable(nr, nc)) continue;
+      const k = key(nr, nc);
+      if (prev.has(k)) continue;
+      prev.set(k, key(r, c));
+      q.push([nr, nc]);
+    }
+  }
+  if (!prev.has(goal)) return null;
+  // Walk back from goal to find the first step out of `from`.
+  let k = goal;
+  let last = null;
+  while (true) {
+    const p = prev.get(k);
+    if (p === null || p === undefined) break;
+    last = k;
+    k = p;
+    if (k === start) break;
+  }
+  // `last` is the node right after start on the path.
+  const nr = Math.floor(last / COLS), nc = last % COLS;
+  return { dr: Math.sign(nr - fromR), dc: (nc - fromC + COLS) % COLS === 1 ? 1 : (nc === fromC ? 0 : -1) };
+}
+
 // ---- Ghost step ----
 function ghostStep() {
   ghosts.forEach(g => {
-    // ensure dr/dc always set (fixes null.dr)
     if (typeof g.dr === 'undefined' || g.dr === null) g.dr = 0;
     if (typeof g.dc === 'undefined' || g.dc === null) g.dc = 0;
+
+    if (g.eaten) {
+      // BFS back through the '-' door to (9,9); respawn on arrival.
+      const step = bfsNextStep(g.r, g.c, GHOST_HOME.r, GHOST_HOME.c);
+      if (step && (step.dr !== 0 || step.dc !== 0)) {
+        let nr = g.r + step.dr, nc = g.c + step.dc;
+        if (step.dc !== 0) nc = ((nc % COLS) + COLS) % COLS;
+        g.r = nr; g.c = nc; g.dr = step.dr; g.dc = step.dc;
+        if (g.r === GHOST_HOME.r && g.c === GHOST_HOME.c) {
+          g.eaten = false;
+          g.dr = 0; g.dc = 0;
+        }
+      }
+      return;
+    }
+
+    // Exit the Ghost House through the pink '-' door at (8,9) -> (7,9)
+    if (g.r === 9 && g.c >= 8 && g.c <= 10) {
+      if (g.c < 9) { g.c++; g.dr = 0; g.dc = 1; }
+      else if (g.c > 9) { g.c--; g.dr = 0; g.dc = -1; }
+      else { g.r = 8; g.dr = -1; g.dc = 0; }
+      return;
+    }
+    if (g.r === 8 && g.c === 9) {
+      g.r = 7; g.dr = -1; g.dc = 0;
+      return;
+    }
+
     const dr = Math.sign(pacRow - g.r), dc = Math.sign(pacCol - g.c);
     const opts = [];
     if (Math.abs(pacRow - g.r) > Math.abs(pacCol - g.c)) {
@@ -511,8 +613,8 @@ function ghostStep() {
     }
     for (const d of opts) {
       let nr = g.r + d.dr, nc = g.c + d.dc;
-      if (d.dc !== 0) nc = (nc + COLS) % COLS;
-      if (walkable(nr, nc)) { g.r = nr; g.c = nc; g.dr = d.dr; g.dc = d.dc; return; }
+      if (d.dc !== 0) nc = ((nc % COLS) + COLS) % COLS;
+      if (ghostWalkable(nr, nc)) { g.r = nr; g.c = nc; g.dr = d.dr; g.dc = d.dc; return; }
     }
     const dirs = [{dr:-1,dc:0},{dr:1,dc:0},{dr:0,dc:-1},{dr:0,dc:1}];
     for (let i = dirs.length - 1; i > 0; i--) {
@@ -521,8 +623,8 @@ function ghostStep() {
     }
     for (const d of dirs) {
       let nr = g.r + d.dr, nc = g.c + d.dc;
-      if (d.dc !== 0) nc = (nc + COLS) % COLS;
-      if (walkable(nr, nc)) { g.r = nr; g.c = nc; g.dr = d.dr; g.dc = d.dc; return; }
+      if (d.dc !== 0) nc = ((nc % COLS) + COLS) % COLS;
+      if (ghostWalkable(nr, nc)) { g.r = nr; g.c = nc; g.dr = d.dr; g.dc = d.dc; return; }
     }
   });
 }
@@ -531,13 +633,15 @@ function ghostStep() {
 function checkCollision() {
   if (ghostTimer > 0) return;
   for (const g of ghosts) {
+    if (g.eaten) continue;
     if (Math.round(g.r) === pacRow && Math.round(g.c) === pacCol) {
       if (frightened > 0) {
         const pts = [200, 400, 800, 1600];
         score += Math.round(pts[Math.min(combo, 3)] * DIFF[diff].mult);
         combo++;
         comboTimer = 1.5;
-        g.r = 9; g.c = 9;
+        // Mark as eaten; BFS sends it home, which then respawns it.
+        g.eaten = true;
         PacManAudio.playEatGhost();
         updateHUD();
       } else {
@@ -550,8 +654,8 @@ function checkCollision() {
 
 function loseLife() {
   PacManAudio.playDeath();
-  lives--;
   readyTimer = 0;
+  lives--;
   if (lives <= 0) {
     state = 'gameover';
     updateHUD();
@@ -600,6 +704,20 @@ function draw() {
   }
   ghosts.forEach(g => {
     const x = g.c * TILE, y = g.r * TILE;
+    if (g.eaten) {
+      // Draw ONLY eyes for eaten ghosts.
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(x + TILE*0.35, y + TILE*0.4, 3, 0, Math.PI*2);
+      ctx.arc(x + TILE*0.65, y + TILE*0.4, 3, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = '#00f';
+      ctx.beginPath();
+      ctx.arc(x + TILE*0.35, y + TILE*0.4, 1.5, 0, Math.PI*2);
+      ctx.arc(x + TILE*0.65, y + TILE*0.4, 1.5, 0, Math.PI*2);
+      ctx.fill();
+      return;
+    }
     ctx.fillStyle = frightened > 0 ? '#34f' : g.color;
     ctx.beginPath();
     ctx.arc(x + TILE/2, y + TILE/2, TILE/2 - 3, Math.PI, 0);
@@ -632,8 +750,12 @@ function draw() {
   ctx.closePath();
   ctx.fill();
   if (readyTimer > 0 && state === 'play') {
-    ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(cv.width/2 - 110, cv.height/2 - 26, 220, 52);
-    ctx.fillStyle = '#ffe600'; ctx.font = 'bold 34px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(0,0,0,.45)';
+    ctx.fillRect(cv.width/2 - 110, cv.height/2 - 26, 220, 52);
+    ctx.fillStyle = '#ffe600';
+    ctx.font = 'bold 34px monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
     ctx.fillText('READY!', cv.width/2, cv.height/2);
     ctx.textBaseline = 'alphabetic';
   }
@@ -736,7 +858,7 @@ document.addEventListener('keydown', e => {
   if (e.code === 'KeyP' && state === 'play') {
     e.preventDefault();
     paused = !paused;
-    if (paused) PacManAudio.stopLoops(); else syncAudioLoop();
+    syncAudioLoop();
   }
   if (e.code === 'Space' && state === 'play') e.preventDefault();
   if ((e.code === 'Enter' || e.code === 'Space') && state === 'start') {
@@ -749,7 +871,13 @@ document.addEventListener('keydown', e => {
   }
 });
 document.addEventListener('keyup', e => {
-  if (KEYMAP[e.code]) delete heldDirs[e.code];
+  if (KEYMAP[e.code]) {
+    delete heldDirs[e.code];
+    if (Object.keys(heldDirs).length === 0) {
+      pacDir = { dr: 0, dc: 0 };
+      bufferedDir = { dr: 0, dc: 0 };
+    }
+  }
 });
 
 // ---- Main loop ----
@@ -758,14 +886,12 @@ function loop(now) {
   const dt = Math.min((now - last) / 1000, 0.1);
   last = now;
   time += dt;
-  if (state === 'play' && !paused) {
-    if (readyTimer > 0) {
-      readyTimer = Math.max(0, readyTimer - dt);
-      if (readyTimer === 0) syncAudioLoop();
-      draw();
-      requestAnimationFrame(loop);
-      return;
-    }
+  if (state !== 'play' || paused) {
+    PacManAudio.stopLoops();
+  } else if (readyTimer > 0) {
+    readyTimer = Math.max(0, readyTimer - dt);
+    if (readyTimer === 0) syncAudioLoop();
+  } else {
     const held = Object.values(heldDirs);
     if (held.length) {
       bufferedDir = { ...held[held.length - 1] };
@@ -782,17 +908,17 @@ function loop(now) {
       tryPacStep();
       if (state !== 'play' || readyTimer > 0) break;
     }
-    ghostAcc += dt;
-    const ghostInterval = 1 / (DIFF[diff].speed * (frightened > 0 ? 0.6 : 1) * (1 + (level - 1) * 0.15));
-    while (ghostAcc >= ghostInterval && readyTimer === 0 && state === 'play') {
-      ghostAcc -= ghostInterval;
-      ghostStep();
-      checkCollision();
-      if (state !== 'play' || readyTimer > 0) break;
+    if (state === 'play' && readyTimer === 0) {
+      ghostAcc += dt;
+      const ghostInterval = 1 / (DIFF[diff].speed * (frightened > 0 ? 0.6 : 1) * (1 + (level - 1) * 0.15));
+      while (ghostAcc >= ghostInterval) {
+        ghostAcc -= ghostInterval;
+        ghostStep();
+        checkCollision();
+        if (state !== 'play' || readyTimer > 0) break;
+      }
     }
-    syncAudioLoop();
-  } else {
-    PacManAudio.stopLoops();
+    if (state === 'play' && readyTimer === 0) syncAudioLoop();
   }
   draw();
   requestAnimationFrame(loop);
@@ -808,8 +934,8 @@ window.__QA__ = {
   }),
   getMaze: (lvl) => ({
     rows: ROWS, cols: COLS,
-    grid: MAZES[lvl - 1].map(row => typeof row === 'string' ? row : row.join('')),
-    pacSpawn: { ...spawnPos }
+    grid: buildGrid(lvl).map(row => row.join('')),
+    pacSpawn: { ...PAC_SPAWN }
   }),
   getLiveGrid: () => grid.map(row => typeof row === 'string' ? row : row.join('')),
   loadLevel: (lvl) => { readyTimer = 0; PacManAudio.stopLoops(); loadLevel(lvl); },
@@ -823,7 +949,7 @@ window.__QA__ = {
     const dirs = [{dr:-1,dc:0},{dr:1,dc:0},{dr:0,dc:-1},{dr:0,dc:1}];
     for (const d of dirs) {
       let nr = pacRow + d.dr, nc = pacCol + d.dc;
-      if (d.dc !== 0) nc = (nc + COLS) % COLS;
+      if (d.dc !== 0) nc = ((nc % COLS) + COLS) % COLS;
       if (walkable(nr, nc)) { target = { nr, nc, dr: d.dr, dc: d.dc }; break; }
     }
     if (!target) return null;
@@ -846,12 +972,12 @@ window.__QA__ = {
 };
 
 // ---- Boot ----
-// Load level 1 grid first so draw() never hits empty grid; then show start screen.
-loadLevel(1);       // sets grid, spawn, ghosts, HUD; state becomes 'play'
-state = 'start';    // return to start screen
+loadLevel(1);
+state = 'start';
 overlay.classList.remove('hidden');
 updateHUD();
 showStart();
 requestAnimationFrame(loop);
 </script></body>
+
 </html>
