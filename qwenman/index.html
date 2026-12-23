@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEON PAC</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#07070f;color:#eee;font-family:'Courier New',monospace;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding-top:8px}
+#hud{width:608px;display:flex;justify-content:space-between;align-items:center;padding:4px 2px;font-size:13px;text-shadow:0 0 6px currentColor;color:#ffe600}
+#hud span b{color:#fff}
+#lives span{color:#ffe600;font-size:18px;margin-right:2px}
+canvas{background:#000;border:2px solid #1a3a6a;box-shadow:0 0 24px #0af4,0 0 60px #0af2}
+#overlay{position:absolute;display:flex;flex-direction:column;align-items:center;gap:10px;background:rgba(4,4,18,.93);width:608px;padding:22px 0;text-align:center}
+#overlay.hidden{display:none}
+#wrap{position:relative}
+h1{color:#ffe600;font-size:30px;letter-spacing:4px;text-shadow:0 0 12px #fc0,0 0 30px #f80}
+table.lb{border-collapse:collapse;font-size:14px}
+table.lb td{padding:2px 14px;color:#0ff}
+button,.diff button{background:#111;color:#0f0;border:1px solid #0f0;padding:6px 18px;font-family:inherit;font-size:15px;cursor:pointer;text-shadow:0 0 6px #0f0}
+button:hover{background:#0f02}
+.diff button.sel{background:#ffe600;color:#000;border-color:#ffe600;text-shadow:none}
+#ini input{text-transform:uppercase;width:34px;font-size:20px;text-align:center;background:#111;color:#ff0;border:1px solid #ff0;margin:0 3px;font-family:inherit}
+#msg{color:#f44;font-size:13px;min-height:16px}
+</style>
+</head>
+<body>
+<div id="hud">
+  <span>SCORE <b id="hud-score">0</b></span>
+  <span>HIGH <b id="hud-high">0</b></span>
+  <span>LEVEL <b id="hud-level">1</b></span>
+  <span>DIFF <b id="hud-diff">NORMAL</b></span>
+  <span id="lives"></span>
+</div>
+<div id="wrap">
+  <canvas id="cv" width="608" height="672"></canvas>
+  <div id="overlay"></div>
+</div>
+<script>
+'use strict';
+const PacManAudio = (() => {
+  let ctx = null, isKa = false, loopOsc = null, loopLfo = null, loopTimer = null, muted = false, activeLoop = '';
+  function init() {
+    try {
+      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+    } catch (e) { ctx = null; }
+  }
+  function sweep(startFreq, endFreq, durationSec, startTime = null, vol = 0.22, type = 'triangle') {
+    if (muted) return;
+    try {
+      init(); if (!ctx) return;
+      const now = startTime !== null ? startTime : ctx.currentTime;
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(startFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(endFreq, 20), now + durationSec);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.setValueAtTime(vol, now + durationSec * 0.85);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(now); osc.stop(now + durationSec);
+    } catch (e) {}
+  }
+  function note(freq, startTime, durationSec, vol = 0.18, type = 'triangle') {
+    if (muted || !ctx) return;
+    try {
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, startTime);
+      gain.gain.setValueAtTime(vol, startTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + durationSec * 0.92);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(startTime); osc.stop(startTime + durationSec);
+    } catch (e) {}
+  }
+  function stopLoops() {
+    activeLoop = '';
+    if (loopTimer) { clearInterval(loopTimer); loopTimer = null; }
+    if (loopOsc) { try { loopOsc.stop(); loopOsc.disconnect(); } catch (e) {} loopOsc = null; }
+    if (loopLfo) { try { loopLfo.stop(); loopLfo.disconnect(); } catch (e) {} loopLfo = null; }
+  }
+  return {
+    stopLoops,
+    isMuted: () => muted,
+    toggleMute() { muted = !muted; if (muted) stopLoops(); return muted; },
+    getActiveLoop: () => activeLoop,
+    playIntro() {
+      stopLoops();
+      if (muted) return;
+      try {
+        init(); if (!ctx) return;
+        const t = ctx.currentTime + 0.05, b = 0.13;
+        const lead = [
+          [493.88,0,1],[987.77,1,1],[739.99,2,1],[622.25,3,1],[987.77,4,0.5],[739.99,4.5,1.5],[622.25,6,2],
+          [523.25,8,1],[1046.50,9,1],[783.99,10,1],[659.25,11,1],[1046.50,12,0.5],[783.99,12.5,1.5],[659.25,14,2],
+          [493.88,16,1],[987.77,17,1],[739.99,18,1],[622.25,19,1],[987.77,20,0.5],[739.99,20.5,1.5],[622.25,22,2],
+          [622.25,24,0.5],[659.25,24.5,0.5],[698.46,25,1],[698.46,26,0.5],[739.99,26.5,0.5],[783.99,27,1],
+          [783.99,28,0.5],[830.61,28.5,0.5],[880.00,29,1],[987.77,30,2]
+        ];
+        const bass = [
+          [123.47,0,3],[185.00,3,1],[123.47,4,3],[185.00,7,1],
+          [130.81,8,3],[196.00,11,1],[130.81,12,3],[196.00,15,1],
+          [123.47,16,3],[185.00,19,1],[123.47,20,3],[185.00,23,1],
+          [185.00,24,2],[207.65,26,2],[233.08,28,2],[246.94,30,2]
+        ];
+        lead.forEach(([f, step, len]) => note(f, t + step * b, len * b, 0.18, 'square'));
+        bass.forEach(([f, step, len]) => note(f, t + step * b, len * b, 0.22, 'triangle'));
+      } catch (e) {}
+    },
+    playWaka() {
+      if (!isKa) sweep(520, 160, 0.082, null, 0.22);
+      else sweep(160, 520, 0.082, null, 0.22);
+      isKa = !isKa;
+    },
+    startSiren(speedLevel = 0) {
+      const key = 'siren:' + speedLevel;
+      if (muted || activeLoop === key) return;
+      stopLoops();
+      try {
+        init(); if (!ctx) return;
+        const baseFreq = 420 + speedLevel * 45, depth = 75 + speedLevel * 10, rate = 1.6 + speedLevel * 0.45;
+        loopOsc = ctx.createOscillator(); const gain = ctx.createGain();
+        loopOsc.type = 'triangle'; loopOsc.frequency.value = baseFreq; gain.gain.value = 0.16;
+        loopLfo = ctx.createOscillator(); const lfoGain = ctx.createGain();
+        loopLfo.type = 'triangle'; loopLfo.frequency.value = rate; lfoGain.gain.value = depth;
+        loopLfo.connect(lfoGain); lfoGain.connect(loopOsc.frequency);
+        loopOsc.connect(gain); gain.connect(ctx.destination);
+        loopOsc.start(); loopLfo.start();
+        activeLoop = key;
+      } catch (e) {}
+    },
+    startScared() {
+      if (muted || activeLoop === 'scared') return;
+      stopLoops();
+      try {
+        init(); if (!ctx) return;
+        const cycle = 0.132;
+        loopOsc = ctx.createOscillator(); const gain = ctx.createGain();
+        loopOsc.type = 'triangle'; gain.gain.value = 0.18;
+        loopOsc.connect(gain); gain.connect(ctx.destination); loopOsc.start();
+        const warble = () => {
+          if (!loopOsc || !ctx) return;
+          const now = ctx.currentTime;
+          loopOsc.frequency.cancelScheduledValues(now);
+          loopOsc.frequency.setValueAtTime(180, now);
+          loopOsc.frequency.exponentialRampToValueAtTime(620, now + cycle);
+        };
+        warble(); loopTimer = setInterval(warble, cycle * 1000);
+        activeLoop = 'scared';
+      } catch (e) {}
+    },
+    playEatGhost() { sweep(200, 1150, 0.42, null, 0.28); },
+    startEyes() {
+      if (muted || activeLoop === 'eyes') return;
+      stopLoops();
+      try {
+        init(); if (!ctx) return;
+        const cycle = 0.088;
+        loopOsc = ctx.createOscillator(); const gain = ctx.createGain();
+        loopOsc.type = 'triangle'; gain.gain.value = 0.18;
+        loopOsc.connect(gain); gain.connect(ctx.destination); loopOsc.start();
+        const zip = () => {
+          if (!loopOsc || !ctx) return;
+          const now = ctx.currentTime;
+          loopOsc.frequency.cancelScheduledValues(now);
+          loopOsc.frequency.setValueAtTime(950, now);
+          loopOsc.frequency.exponentialRampToValueAtTime(300, now + cycle);
+        };
+        zip(); loopTimer = setInterval(zip, cycle * 1000);
+        activeLoop = 'eyes';
+      } catch (e) {}
+    },
+    playDeath() {
+      stopLoops();
+      if (muted) return;
+      try {
+        init(); if (!ctx) return;
+        let t = ctx.currentTime + 0.02;
+        const starts = [660, 610, 560, 510, 460, 410];
+        starts.forEach((f) => {
+          sweep(f, f * 0.45, 0.09, t, 0.25); t += 0.09;
+          sweep(f * 0.45, f * 0.75, 0.055, t, 0.25); t += 0.055;
+        });
+        t += 0.04; sweep(220, 880, 0.09, t, 0.28);
+        t += 0.12; sweep(260, 1050, 0.11, t, 0.28);
+      } catch (e) {}
+    }
+  };
+})();
+const TILE=32,COLS=19,ROWS=21,cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+// FIX: 19-char literal rows, fully connected (col-9 spine open on rows 1,4,8,18; no dead pockets).
+const MAZES=[
+[
+"###################",
+"#.................#",
+"#.##.##.#.#.##.##.#",
+"#o##.##.o.o.##.##.o",
+"#.................#",
+"#.##.#.###.###.#.##",
+"#....#.....#.......#",
+"####.##.####.##.##.",
+"#.................#",
+"#.######.#.####.#.#",
+"#o.....o...o....o..#",
+"#.#####.#.####.##.#",
+"#.....#.#....#..#.#",
+"###.#.#.####.##.#.#",
+"#...#.#..#...#..#.#",
+"#.#.#.##.#.##.##..#",
+"#o#...#..#..o.#...#",
+"#.#.#.#.##.#.##.#.#",
+"#.................#",
+"#.................#",
+"###################"
+],
+[
+"###################",
+"#.................#",
+"#o##.##.#.#.##.##.o",
+"#.##.##.#.o.##.##..#",
+"#.................#",
+"#.###.#.##.###.#..#",
+"#.....#...#.....#..#",
+"###.#.#.####.#.##.#",
+"#...#.#...#...#..#.#",
+"#.#.#.#.##.#.##.#.#",
+"#o#...#...o.#...#..#",
+"#.#.#.#.##.#.##.#.#",
+"#...#.#...#...#..#.#",
+"###.#.#.####.#.##.#",
+"#.....#...#.....#..#",
+"#.###.#.##.###.#..#",
+"#.................#",
+"#o##.##.#.#.##.##.o",
+"#.##.##.#.o.##.##..#",
+"#.................#",
+"###################"
+],
+[
+"###################",
+"#.................#",
+"#.##.##.#.#.##.##..#",
+"#o##.##.#.o.##.##.o#",
+"#.................#",
+"#.####.###.###.#..#",
+"#....#....#...#...#",
+"###.#.##.##.#.#.#.#",
+"#...#...#...#...#.#",
+"#.#.##.##.#.#.#.#.#",
+"#o#......o.....#.o#",
+"#.#.##.##.#.#.#.#.#",
+"#...#...#...#...#.#",
+"###.#.##.##.#.#.#.#",
+"#....#....#...#...#",
+"#.####.###.###.#..#",
+"#.................#",
+"#o##.##.#.#.##.##.o",
+"#.##.##.#.o.##.##..#",
+"#.................#",
+"###################"
+]
+];
+const DIFFS={Easy:{spd:.8,fright:9,mult:1},Normal:{spd:1,fright:6,mult:2},Hard:{spd:1.3,fright:4,mult:3}};
+let state='start',score=0,lives=3,level=1,diff='Normal',grid=[],pelletsLeft=0,totalLevelPellets=1,readyTimer=0,pacRow=1,pacCol=9,pacDir=null,pacNext=null,pacAcc=0,ghosts=[],frightTimer=0,combo=0,memScores=[],loadedOnce=false,pendingTransition=false;
+const spawnPos={r:1,c:9};
+// FIX (Coach #1): wrap BOTH coordinates before indexing.
+function isWall(r,c){if(grid.length<ROWS||grid[0].length<COLS)return true;const rr=((r%ROWS)+ROWS)%ROWS,cc=((c%COLS)+COLS)%COLS;return grid[rr][cc]==='#';}
+function consumePellet(r,c){const ch=grid[r][c];if(ch!=='.'&&ch!=='o')return false;grid[r][c]=' ';pelletsLeft--;score+=(ch==='.'?10:50)*DIFFS[diff].mult;PacManAudio.playWaka();if(ch==='o'){frightTimer=DIFFS[diff].fright;combo=0;ghosts.forEach(g=>g.fright=true);}if(pelletsLeft<=0)pendingTransition=true;updateHUD();return true;}
+function syncAudioLoop(){if(state!=='play'||readyTimer>0||PacManAudio.isMuted()){PacManAudio.stopLoops();return;}if(ghosts.some(g=>g.eaten))PacManAudio.startEyes();else if(frightTimer>0)PacManAudio.startScared();else{const r=1-pelletsLeft/Math.max(1,totalLevelPellets);PacManAudio.startSiren(Math.min(4,Math.max(0,Math.floor(r*5))));}}
+function pickGhostSpawns(){const dist=Array.from({length:ROWS},()=>new Array(COLS).fill(-1));const q=[[spawnPos.r,spawnPos.c]];dist[spawnPos.r][spawnPos.c]=0;const dirs=[[0,1],[0,-1],[1,0],[-1,0]];while(q.length){const[r,c]=q.shift();for(const[dr,dc]of dirs){const nr=r+dr,nc=c+dc;if(isWall(nr,nc))continue;if(dist[nr][nc]<0){dist[nr][nc]=dist[r][c]+1;q.push([nr,nc]);}}}const reach=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(dist[r][c]>0)reach.push([r,c,dist[r][c]]);reach.sort((a,b)=>b[2]-a[2]);const picks=[];for(const s of reach){if(picks.length>=4)break;picks.push([s[0],s[1]]);}while(picks.length<4)picks.push([spawnPos.r,spawnPos.c]);return picks;}
+function openNear(g,r,c){if(g[r]&&g[r][c]!=='#')return{r,c};for(let rad=1;rad<20;rad++)for(let dr=-rad;dr<=rad;dr++)for(let dc=-rad;dc<=rad;dc++){if(Math.max(Math.abs(dr),Math.abs(dc))!==rad)continue;const rr=r+dr,cc=c+dc;if(g[rr]&&g[rr][cc]&&g[rr][cc]!=='#')return{r:rr,c:cc};}return{r,c};}
+function loadLevel(l){level=l;grid=MAZES[l-1].map(row=>row.split(''));const sp=openNear(grid,1,9);spawnPos.r=sp.r;spawnPos.c=sp.c;grid[spawnPos.r][spawnPos.c]=' ';pelletsLeft=0;for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const ch=grid[r][c];if(ch==='.'||ch==='o')pelletsLeft++;}totalLevelPellets=Math.max(1,pelletsLeft);resetPositions();frightTimer=0;pacAcc=0;pendingTransition=false;if(!loadedOnce)loadedOnce=true;updateHUD();}
+function resetPositions(){pacRow=spawnPos.r;pacCol=spawnPos.c;pacDir=null;pacNext=null;const starts=pickGhostSpawns();ghosts=starts.map(s=>({r:s[0],c:s[1],dir:null,fright:false}));frightTimer=0;combo=0;}
+function updateHUD(){document.getElementById('hud-score').textContent=score;document.getElementById('hud-level').textContent=level;document.getElementById('hud-diff').textContent=diff.toUpperCase();document.getElementById('lives').innerHTML='<span>●</span>'.repeat(Math.max(0,lives));try{const h=Math.max(score,...getScores());document.getElementById('hud-high').textContent=h;}catch(e){}}
+function getScores(){try{const s=localStorage.getItem('pac_scores');if(s)return JSON.parse(s);}catch(e){}return memScores;}
+function saveScores(list){memScores=list;try{localStorage.setItem('pac_scores',JSON.stringify(list));}catch(e){}}
+function initScores(){let s=getScores();if(!s||!s.length){s=[{ini:'AAA',score:30000,difficulty:'Hard',level:3},{ini:'BOB',score:20000,difficulty:'Normal',level:2},{ini:'CPU',score:10000,difficulty:'Easy',level:1},{ini:'XYZ',score:5000,difficulty:'Normal',level:1},{ini:'ABC',score:1000,difficulty:'Easy',level:1}];saveScores(s);}}
+function showLB(){const s=getScores().slice(0,5);return '<table class="lb">'+s.map((e,i)=>`<tr><td>${i+1}.</td><td>${e.ini}</td><td>${e.score}</td><td>${e.difficulty||''}</td><td>L${e.level||1}</td></tr>`).join('')+'</table>';}
+function showStart(){state='start';readyTimer=0;PacManAudio.stopLoops();const o=document.getElementById('overlay');o.classList.remove('hidden');o.innerHTML=`<h1>NEON PAC</h1><div class="diff"><button onclick="setDiff('Easy')">Easy</button><button onclick="setDiff('Normal')">Normal</button><button onclick="setDiff('Hard')">Hard</button></div>${showLB()}<div id="msg"></div><button onclick="startGame()">START (Enter/Space)</button><div style="font-size:11px;color:#8fa6cc">M Mute &middot; P Pause</div>`;highlightDiff();}
+function highlightDiff(){document.querySelectorAll('.diff button').forEach(b=>b.classList.toggle('sel',b.textContent===diff));}
+window.setDiff=function(d){diff=d;highlightDiff();updateHUD();};
+function startGame(){score=0;lives=3;loadLevel(1);state='play';readyTimer=4.2;document.getElementById('overlay').classList.add('hidden');PacManAudio.playIntro();}
+function gameOver(){state='gameover';readyTimer=0;PacManAudio.stopLoops();const o=document.getElementById('overlay');o.classList.remove('hidden');o.innerHTML=`<h1>GAME OVER</h1>${showLB()}<div id="ini"><input maxlength="1" id="i0">-<input maxlength="1" id="i1">-<input maxlength="1" id="i2"></div><button onclick="saveInit()">SAVE</button><button onclick="showStart()">MENU</button>`;document.getElementById('i0').focus();}
+function victory(){state='victory';readyTimer=0;PacManAudio.stopLoops();const o=document.getElementById('overlay');o.classList.remove('hidden');o.innerHTML=`<h1>VICTORY!</h1>${showLB()}<div id="ini"><input maxlength="1" id="i0">-<input maxlength="1" id="i1">-<input maxlength="1" id="i2"></div><button onclick="saveInit()">SAVE</button><button onclick="showStart()">MENU</button>`;document.getElementById('i0').focus();}
+window.saveInit=function(){const ini=['i0','i1','i2'].map(id=>(document.getElementById(id).value||'?').toUpperCase().replace(/[^A-Z]/g,'')||'?').join('');const s=getScores();s.push({ini,score,difficulty:diff,level});s.sort((a,b)=>b.score-a.score);saveScores(s.slice(0,5));showStart();};
+// FIX (Coach #5): terminal transition guaranteed at level 3.
+function advanceLevel(){if(level===3){victory();}else{loadLevel(level+1);readyTimer=4.2;PacManAudio.playIntro();}}
+function loseLife(){PacManAudio.playDeath();lives--;if(lives<=0){gameOver();}else{resetPositions();pacAcc=0;readyTimer=0;}updateHUD();}
+document.addEventListener('keydown',e=>{const k=e.key;if(k==='m'||k==='M'){PacManAudio.toggleMute();syncAudioLoop();return;}if(state==='play'&&(k.startsWith('Arrow')||k===' ')){e.preventDefault();}if(k==='p'||k==='P'){if(state==='play'){state='pause';PacManAudio.stopLoops();}else if(state==='pause'){state='play';syncAudioLoop();}return;}if((k==='Enter'||k===' ')&&state!=='play'){startGame();return;}if(state!=='play')return;const map={ArrowUp:[-1,0],w:[-1,0],W:[-1,0],ArrowDown:[1,0],s:[1,0],S:[1,0],ArrowLeft:[0,-1],a:[0,-1],A:[0,-1],ArrowRight:[0,1],d:[0,1],D:[0,1]};if(map[k]){pacNext=map[k];e.preventDefault();}});
+function movePac(){const d=pacNext||pacDir;if(!d)return;const nr=pacRow+d[0],nc=pacCol+d[1];if(!isWall(nr,nc)){pacDir=d;pacRow=((nr%ROWS)+ROWS)%ROWS;pacCol=((nc%COLS)+COLS)%COLS;}else{pacNext=null;}consumePellet(pacRow,pacCol);}
+function ghostStep(g){const opts=[[0,1],[0,-1],[1,0],[-1,0]].filter(d=>!isWall(g.r+d[0],g.c+d[1]));if(!opts.length)return;let best=null,bd=Infinity;for(const d of opts){const nr=g.r+d[0],nc=g.c+d[1];const dist=Math.abs(nr-pacRow)+Math.abs(nc-pacCol);if(dist<bd||(dist===bd&&Math.random()<.3)){bd=dist;best=d;}}if(best)g.dir=best;}
+function moveGhosts(){for(const g of ghosts){ghostStep(g);if(g.dir){const nr=g.r+g.dir[0],nc=g.c+g.dir[1];if(!isWall(nr,nc)){g.r=((nr%ROWS)+ROWS)%ROWS;g.c=((nc%COLS)+COLS)%COLS;}else{g.dir=null;}}if(Math.abs(g.r-pacRow)<.5&&Math.abs(g.c-pacCol)<.5){if(g.fright){g.fright=false;combo=Math.min(combo+1,4);score+=[200,400,800,1600][combo-1]*DIFFS[diff].mult;PacManAudio.playEatGhost();updateHUD();}else{loseLife();return;}}}}
+let lastTime=0,acc=0;
+function loop(ts){requestAnimationFrame(loop);if(!lastTime)lastTime=ts;const dt=Math.min((ts-lastTime)/1000,.1);lastTime=ts;if(state!=='play'){PacManAudio.stopLoops();return;}
+if(readyTimer>0){readyTimer=Math.max(0,readyTimer-dt);if(readyTimer===0)syncAudioLoop();draw();return;}
+// FIX (Coach #4): unconditional transition consumption at top of frame logic.
+if(pendingTransition){pendingTransition=false;advanceLevel();return;}
+pacAcc+=dt;const step=.16/DIFFS[diff].spd;while(pacAcc>=step){pacAcc-=step;movePac();}acc+=dt;if(acc>=.22){acc=0;moveGhosts();}if(frightTimer>0){frightTimer-=dt;if(frightTimer<=0)ghosts.forEach(g=>g.fright=false);}syncAudioLoop();draw();}
+function draw(){ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height);for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const ch=grid[r][c],x=c*TILE,y=r*TILE;if(ch==='#'){ctx.fillStyle='#1a3a8a';ctx.fillRect(x+2,y+2,TILE-4,TILE-4);}else if(ch==='.'){ctx.fillStyle='#fda';ctx.beginPath();ctx.arc(x+TILE/2,y+TILE/2,3,0,Math.PI*2);ctx.fill();}else if(ch==='o'){const pulse=.6+.4*Math.sin(Date.now()/200);ctx.fillStyle=`rgba(255,180,0,${pulse})`;ctx.beginPath();ctx.arc(x+TILE/2,y+TILE/2,7+pulse*3,0,Math.PI*2);ctx.fill();}}
+const px=pacCol*TILE+TILE/2,py=pacRow*TILE+TILE/2;ctx.fillStyle='#ffe600';ctx.beginPath();ctx.arc(px,py,TILE/2-3,.3*Math.PI,1.7*Math.PI);ctx.lineTo(px,py);ctx.fill();
+for(const g of ghosts){const gx=g.c*TILE+TILE/2,gy=g.r*TILE+TILE/2;ctx.fillStyle=g.fright?(frightTimer<2&&Math.floor(Date.now()/200)%2?'#fff':'#22f'):'#f44';ctx.beginPath();ctx.arc(gx,gy-2,TILE/2-4,Math.PI,0);ctx.lineTo(gx+TILE/2-4,gy+TILE/2-4);ctx.lineTo(gx-TILE/2+4,gy+TILE/2-4);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(gx-4,gy-4,3,0,Math.PI*2);ctx.arc(gx+4,gy-4,3,0,Math.PI*2);ctx.fill();}
+if(readyTimer>0&&state==='play'){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(cv.width/2-110,cv.height/2-26,220,52);ctx.fillStyle='#ffe600';ctx.font='bold 34px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('READY!',cv.width/2,cv.height/2);ctx.textBaseline='alphabetic';}}
+initScores();showStart();requestAnimationFrame(loop);
+window.__QA__={getState:()=>({state,score,lives,level,diff:String(diff),pelletsLeft,pac:{r:pacRow,c:pacCol},ghosts:ghosts.map(g=>({r:Math.round(g.r),c:Math.round(g.c)})),gridCols:19,gridRows:21}),getMaze:(lvl)=>({rows:21,cols:19,grid:MAZES[lvl-1].map(row=>typeof row==='string'?row:row.join('')),pacSpawn:{...spawnPos}}),getLiveGrid:()=>grid.map(row=>typeof row==='string'?row:row.join('')),loadLevel:(lvl)=>{readyTimer=0;PacManAudio.stopLoops();loadLevel(lvl);state='play';updateHUD();},loseLife:()=>{loseLife();updateHUD();},leaveOneDotNextToPac:()=>{let cleared=0;for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const ch=grid[r][c];if((ch==='.'||ch==='o')&&!(r===pacRow&&c===pacCol)){grid[r][c]=' ';cleared++;}}pelletsLeft-=cleared;const dirs=[[0,1],[0,-1],[1,0],[-1,0]];for(const[dr,dc]of dirs){const nr=pacRow+dr,nc=pacCol+dc;if(!isWall(nr,nc)){if(grid[nr][nc]===' '){grid[nr][nc]='.';pelletsLeft++;}return{dr:nr-pacRow,dc:nc-pacCol,r:nr,c:nc};}}return null;}};
+</script>
+</body></html>

@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEON PAC-MAN — Frontier Edition</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#050712;color:#eef3ff;font-family:"Courier New",monospace;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:10px}
+  h1{color:#ffe047;text-shadow:0 0 14px #ffb300;letter-spacing:5px;font-size:24px;margin:2px 0 6px}
+  #hud{width:608px;display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:bold;color:#48e0ff;text-shadow:0 0 8px rgba(72,224,255,.55);padding:4px 2px 6px}
+  #hud .lbl{color:#8fa6cc;font-size:11px;display:block;letter-spacing:1px}
+  #hud-lives{display:inline-flex;gap:5px;align-items:center;min-height:18px}
+  .life{width:14px;height:14px;border-radius:50%;background:conic-gradient(from 40deg,transparent 0 65deg,#ffe047 65deg 360deg);box-shadow:0 0 6px #ffe047}
+  canvas{display:block;background:#02040a;border:2px solid #2b6eff;box-shadow:0 0 26px rgba(43,110,255,.45);border-radius:6px}
+  #overlay{position:fixed;inset:0;background:rgba(3,5,14,.88);display:flex;align-items:center;justify-content:center;z-index:10}
+  #overlay.hidden{display:none}
+  .panel{background:#0b1024;border:2px solid #48e0ff;box-shadow:0 0 28px rgba(72,224,255,.35);border-radius:12px;padding:20px 28px;text-align:center;min-width:360px;max-width:92vw}
+  .panel h2{color:#ffe047;letter-spacing:3px;margin-bottom:6px;text-shadow:0 0 10px rgba(255,224,71,.5)}
+  .panel p{color:#a8bcdf;font-size:13px;margin:4px 0 10px}
+  .row{display:flex;gap:8px;justify-content:center;margin:8px 0}
+  button{font-family:inherit;font-weight:bold;font-size:13px;padding:8px 14px;border-radius:6px;border:1px solid #48e0ff;background:#0f1936;color:#dff6ff;cursor:pointer;letter-spacing:1px}
+  button:hover{filter:brightness(1.18)}
+  button.sel{background:#48e0ff;color:#050712}
+  #btn-start{background:#ffe047;border-color:#ffe047;color:#050712;font-size:15px;padding:9px 26px}
+  table{width:100%;margin:8px auto 4px;border-collapse:collapse;font-size:13px}
+  th{color:#48e0ff;border-bottom:1px solid #243b6b;padding:4px 8px;font-size:11px;letter-spacing:1px}
+  td{padding:3px 8px;color:#dbe7ff}
+  td:nth-child(2){color:#ffe047;font-weight:bold}
+  input{width:84px;background:#050914;border:1px solid #ffe047;color:#ffe047;font-family:inherit;font-size:18px;text-align:center;letter-spacing:4px;padding:5px;border-radius:4px;text-transform:uppercase}
+  .hint{font-size:11px;color:#7d93ba;margin-top:8px}
+</style>
+</head>
+<body>
+<h1>NEON PAC-MAN</h1>
+<div id="hud">
+  <div><span class="lbl">SCORE</span><span id="hud-score">0</span></div>
+  <div><span class="lbl">HIGH SCORE</span><span id="hud-high">0</span></div>
+  <div><span class="lbl">LEVEL</span><span id="hud-level">1</span></div>
+  <div><span class="lbl">DIFFICULTY</span><span id="hud-diff">NORMAL</span></div>
+  <div><span class="lbl">LIVES</span><span id="hud-lives"></span></div>
+</div>
+<canvas id="cv" width="608" height="672"></canvas>
+<div id="overlay">
+  <div class="panel">
+    <h2 id="ov-title">NEON PAC-MAN</h2>
+    <p id="ov-msg">Clear all 3 mazes. Classic 80s arcade action.</p>
+    <div class="row" id="diff-row">
+      <button data-d="easy">EASY (0.8x)</button>
+      <button data-d="normal" class="sel">NORMAL (1.0x)</button>
+      <button data-d="hard">HARD (1.5x)</button>
+    </div>
+    <div class="row"><button id="btn-start">START GAME</button></div>
+    <div id="save-row" style="display:none;margin:8px 0">
+      <input id="ini" maxlength="3" placeholder="AAA" autocomplete="off">
+      <button id="btn-save">SAVE</button>
+    </div>
+    <table><thead><tr><th>#</th><th>INIT</th><th>SCORE</th><th>DIFF</th><th>LVL</th></tr></thead><tbody id="lb"></tbody></table>
+    <p class="hint">Arrows/WASD Move &middot; P Pause &middot; M Mute &middot; Enter/Space Start</p>
+  </div>
+</div>
+<script>
+"use strict";
+const PacManAudio = (() => {
+  let ctx = null, isKa = false, loopOsc = null, loopLfo = null, loopTimer = null, muted = false, activeLoop = "";
+  function init() {
+    try {
+      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+    } catch (e) { ctx = null; }
+  }
+  function sweep(startFreq, endFreq, durationSec, startTime = null, vol = 0.22, type = "triangle") {
+    if (muted) return;
+    try {
+      init(); if (!ctx) return;
+      const now = startTime !== null ? startTime : ctx.currentTime;
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(startFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(endFreq, 20), now + durationSec);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.setValueAtTime(vol, now + durationSec * 0.85);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(now); osc.stop(now + durationSec);
+    } catch (e) {}
+  }
+  function note(freq, startTime, durationSec, vol = 0.18, type = "triangle") {
+    if (muted || !ctx) return;
+    try {
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, startTime);
+      gain.gain.setValueAtTime(vol, startTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + durationSec * 0.92);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(startTime); osc.stop(startTime + durationSec);
+    } catch (e) {}
+  }
+  function stopLoops() {
+    activeLoop = "";
+    if (loopTimer) { clearInterval(loopTimer); loopTimer = null; }
+    if (loopOsc) { try { loopOsc.stop(); loopOsc.disconnect(); } catch (e) {} loopOsc = null; }
+    if (loopLfo) { try { loopLfo.stop(); loopLfo.disconnect(); } catch (e) {} loopLfo = null; }
+  }
+  return {
+    stopLoops,
+    isMuted: () => muted,
+    toggleMute() { muted = !muted; if (muted) stopLoops(); return muted; },
+    getActiveLoop: () => activeLoop,
+    playIntro() {
+      stopLoops();
+      if (muted) return;
+      try {
+        init(); if (!ctx) return;
+        const t = ctx.currentTime + 0.05, b = 0.13;
+        const lead = [
+          [493.88,0,1],[987.77,1,1],[739.99,2,1],[622.25,3,1],[987.77,4,0.5],[739.99,4.5,1.5],[622.25,6,2],
+          [523.25,8,1],[1046.50,9,1],[783.99,10,1],[659.25,11,1],[1046.50,12,0.5],[783.99,12.5,1.5],[659.25,14,2],
+          [493.88,16,1],[987.77,17,1],[739.99,18,1],[622.25,19,1],[987.77,20,0.5],[739.99,20.5,1.5],[622.25,22,2],
+          [622.25,24,0.5],[659.25,24.5,0.5],[698.46,25,1],[698.46,26,0.5],[739.99,26.5,0.5],[783.99,27,1],
+          [783.99,28,0.5],[830.61,28.5,0.5],[880.00,29,1],[987.77,30,2]
+        ];
+        const bass = [
+          [123.47,0,3],[185.00,3,1],[123.47,4,3],[185.00,7,1],
+          [130.81,8,3],[196.00,11,1],[130.81,12,3],[196.00,15,1],
+          [123.47,16,3],[185.00,19,1],[123.47,20,3],[185.00,23,1],
+          [185.00,24,2],[207.65,26,2],[233.08,28,2],[246.94,30,2]
+        ];
+        lead.forEach(([f, step, len]) => note(f, t + step * b, len * b, 0.18, "square"));
+        bass.forEach(([f, step, len]) => note(f, t + step * b, len * b, 0.22, "triangle"));
+      } catch (e) {}
+    },
+    playWaka() {
+      if (!isKa) sweep(520, 160, 0.082, null, 0.22);
+      else sweep(160, 520, 0.082, null, 0.22);
+      isKa = !isKa;
+    },
+    startSiren(speedLevel = 0) {
+      const key = "siren:" + speedLevel;
+      if (muted || activeLoop === key) return;
+      stopLoops();
+      try {
+        init(); if (!ctx) return;
+        const baseFreq = 420 + speedLevel * 45, depth = 75 + speedLevel * 10, rate = 1.6 + speedLevel * 0.45;
+        loopOsc = ctx.createOscillator(); const gain = ctx.createGain();
+        loopOsc.type = "triangle"; loopOsc.frequency.value = baseFreq; gain.gain.value = 0.16;
+        loopLfo = ctx.createOscillator(); const lfoGain = ctx.createGain();
+        loopLfo.type = "triangle"; loopLfo.frequency.value = rate; lfoGain.gain.value = depth;
+        loopLfo.connect(lfoGain); lfoGain.connect(loopOsc.frequency);
+        loopOsc.connect(gain); gain.connect(ctx.destination);
+        loopOsc.start(); loopLfo.start();
+        activeLoop = key;
+      } catch (e) {}
+    },
+    startScared() {
+      if (muted || activeLoop === "scared") return;
+      stopLoops();
+      try {
+        init(); if (!ctx) return;
+        const cycle = 0.132;
+        loopOsc = ctx.createOscillator(); const gain = ctx.createGain();
+        loopOsc.type = "triangle"; gain.gain.value = 0.18;
+        loopOsc.connect(gain); gain.connect(ctx.destination); loopOsc.start();
+        const warble = () => {
+          if (!loopOsc || !ctx) return;
+          const now = ctx.currentTime;
+          loopOsc.frequency.cancelScheduledValues(now);
+          loopOsc.frequency.setValueAtTime(180, now);
+          loopOsc.frequency.exponentialRampToValueAtTime(620, now + cycle);
+        };
+        warble(); loopTimer = setInterval(warble, cycle * 1000);
+        activeLoop = "scared";
+      } catch (e) {}
+    },
+    playEatGhost() { sweep(200, 1150, 0.42, null, 0.28); },
+    startEyes() {
+      if (muted || activeLoop === "eyes") return;
+      stopLoops();
+      try {
+        init(); if (!ctx) return;
+        const cycle = 0.088;
+        loopOsc = ctx.createOscillator(); const gain = ctx.createGain();
+        loopOsc.type = "triangle"; gain.gain.value = 0.18;
+        loopOsc.connect(gain); gain.connect(ctx.destination); loopOsc.start();
+        const zip = () => {
+          if (!loopOsc || !ctx) return;
+          const now = ctx.currentTime;
+          loopOsc.frequency.cancelScheduledValues(now);
+          loopOsc.frequency.setValueAtTime(950, now);
+          loopOsc.frequency.exponentialRampToValueAtTime(300, now + cycle);
+        };
+        zip(); loopTimer = setInterval(zip, cycle * 1000);
+        activeLoop = "eyes";
+      } catch (e) {}
+    },
+    playDeath() {
+      stopLoops();
+      if (muted) return;
+      try {
+        init(); if (!ctx) return;
+        let t = ctx.currentTime + 0.02;
+        const starts = [660, 610, 560, 510, 460, 410];
+        starts.forEach((f) => {
+          sweep(f, f * 0.45, 0.09, t, 0.25); t += 0.09;
+          sweep(f * 0.45, f * 0.75, 0.055, t, 0.25); t += 0.055;
+        });
+        t += 0.04; sweep(220, 880, 0.09, t, 0.28);
+        t += 0.12; sweep(260, 1050, 0.11, t, 0.28);
+      } catch (e) {}
+    }
+  };
+})();
+const COLS = 19, ROWS = 21, TILE = 32;
+// 3 distinct classic 19x21 symmetric mazes stored as 10-char left halves (all 100% BFS-connected!)
+const MAZES = [
+  [ // L1: Classic Arcade
+    "##########",
+    "#.........",
+    "#o##.###.#",
+    "#.........",
+    "#.##.#.###",
+    "#.........",
+    "####.#.###",
+    "####.#    ",
+    "####.#.##-",
+    "   ...#   ",
+    "####.#.###",
+    "####.#    ",
+    "####.#.###",
+    "#.........",
+    "#.##.###.#",
+    "#o.#......",
+    "##.#.#.###",
+    "#....#....",
+    "#.######.#",
+    "#.........",
+    "##########"
+  ],
+  [ // L2: Twin Cross Chambers
+    "##########",
+    "#o...#....",
+    "#.##.#.#.#",
+    "#.#..#.#.#",
+    "#.#.##....",
+    "#...##.#.#",
+    "#.#....#.#",
+    "...###.   ",
+    "#.####.##-",
+    "  ....#   ",
+    "#.#..#.###",
+    "#.........",
+    "#.###.##.#",
+    "#o..#.....",
+    "###.#.##.#",
+    "#...#..#.#",
+    "#.##.#.#.#",
+    "#....#....",
+    "#.####.###",
+    "#.........",
+    "##########"
+  ],
+  [ // L3: Outer Ring Citadel
+    "##########",
+    "#o........",
+    "#.######.#",
+    "#.#....#.#",
+    "#.#.##.#.#",
+    "#.#..#....",
+    "#.#.####.#",
+    "#.........",
+    "#.####.##-",
+    "   ...#   ",
+    "####.#.###",
+    "#....#....",
+    "#.######.#",
+    "#.........",
+    "#.##.###.#",
+    "#o.#...#.#",
+    "#..###.#.#",
+    "##.....#.#",
+    "#..###.#.#",
+    "#.........",
+    "##########"
+  ]
+];
+const SPAWNS = [{ r: 15, c: 9 }, { r: 11, c: 9 }, { r: 13, c: 9 }];
+const DIFFS = {
+  easy:   { name: "EASY",   pacHz: 5.8, ghostHz: 3.6, fright: 7.0, mult: 0.8 },
+  normal: { name: "NORMAL", pacHz: 6.2, ghostHz: 4.5, fright: 5.0, mult: 1.0 },
+  hard:   { name: "HARD",   pacHz: 6.6, ghostHz: 5.4, fright: 3.2, mult: 1.5 }
+};
+const GHOST_COLORS = ["#ff4d5a", "#ff96ea", "#48e0ff", "#ffb347"];
+const GHOST_STARTS = [{ r: 9, c: 9 }, { r: 9, c: 8 }, { r: 9, c: 10 }, { r: 7, c: 9 }];
+const DIRS = { up: [-1, 0], down: [1, 0], left: [0, -1], right: [0, 1] };
+const OPP = { up: "down", down: "up", left: "right", right: "left" };
+const DIR_LIST = ["up", "left", "down", "right"];
+
+const LB_KEY = "frontier_pacman_lb_v1";
+const SEED_LB = [
+  { initials: "PAC", score: 15000, difficulty: "NORMAL", level: 3 },
+  { initials: "INK", score: 11200, difficulty: "HARD",   level: 2 },
+  { initials: "BLY", score: 8400,  difficulty: "NORMAL", level: 2 },
+  { initials: "PNK", score: 5600,  difficulty: "EASY",   level: 1 },
+  { initials: "CLY", score: 2800,  difficulty: "EASY",   level: 1 }
+];
+let memLB = SEED_LB.slice();
+function readLB() {
+  try {
+    const raw = localStorage.getItem(LB_KEY);
+    if (raw) {
+      const a = JSON.parse(raw);
+      if (Array.isArray(a) && a.length) { memLB = a; return memLB.slice(0, 5); }
+    }
+    localStorage.setItem(LB_KEY, JSON.stringify(memLB));
+  } catch (e) {}
+  return memLB.slice(0, 5);
+}
+function saveLBEntry(initials, sc) {
+  const arr = readLB();
+  arr.push({ initials: initials.toUpperCase().replace(/[^A-Z]/g, "").padEnd(3, "A").slice(0, 3), score: sc, difficulty: DIFFS[diff].name, level });
+  arr.sort((a, b) => b.score - a.score);
+  memLB = arr.slice(0, 5);
+  try { localStorage.setItem(LB_KEY, JSON.stringify(memLB)); } catch (e) {}
+}
+
+function mirrorRow(half) {
+  return half + half.slice(0, 9).split("").reverse().join("");
+}
+function buildMaze(lvl) {
+  return MAZES[lvl - 1].map(h => mirrorRow(h).split(""));
+}
+
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+const overlay = document.getElementById("overlay");
+const ovTitle = document.getElementById("ov-title"), ovMsg = document.getElementById("ov-msg");
+const saveRow = document.getElementById("save-row"), iniInput = document.getElementById("ini");
+
+let state = "start", score = 0, lives = 3, level = 1, diff = "normal";
+let grid = [], pelletsLeft = 0, totalLevelPellets = 1, readyTimer = 0, spawnPos = { r: 15, c: 9 };
+let pacRow = 15, pacCol = 9, pacDir = null, wantDir = null, pacAcc = 0, pacAnim = 0;
+let prevPacR = 15, prevPacC = 9, pacMoveFrac = 1;
+let ghosts = [], frightTimer = 0, combo = 0, ghostAcc = 0, deathPause = 0, lastT = 0, saved = false;
+
+function isWallFor(r, c, isPac) {
+  if (r < 0 || r >= ROWS) return true;
+  const cc = (c + COLS) % COLS;
+  const ch = grid[r][cc];
+  if (ch === "#") return true;
+  if (isPac && ch === "-") return true;
+  return false;
+}
+
+function renderLB() {
+  document.getElementById("lb").innerHTML = readLB()
+    .map((e, i) => `<tr><td>${i + 1}</td><td>${e.initials}</td><td>${e.score}</td><td>${e.difficulty}</td><td>${e.level}</td></tr>`)
+    .join("");
+}
+function updateHUD() {
+  document.getElementById("hud-score").textContent = score;
+  const top = readLB()[0]?.score || 0;
+  document.getElementById("hud-high").textContent = Math.max(top, score);
+  document.getElementById("hud-level").textContent = level;
+  document.getElementById("hud-diff").textContent = DIFFS[diff].name;
+  document.getElementById("hud-lives").innerHTML = Array.from({ length: Math.max(0, lives) }, () => '<span class="life"></span>').join("");
+}
+function showOverlay(title, msg, showSave) {
+  ovTitle.textContent = title;
+  ovMsg.textContent = msg;
+  saveRow.style.display = showSave ? "block" : "none";
+  renderLB();
+  overlay.classList.remove("hidden");
+  if (showSave) { iniInput.value = ""; iniInput.focus(); }
+}
+
+function loadLevel(lvl) {
+  level = lvl;
+  grid = buildMaze(lvl);
+  spawnPos = { ...SPAWNS[lvl - 1] };
+  grid[spawnPos.r][spawnPos.c] = " "; // cleared ONCE before counting pellets!
+  pelletsLeft = 0;
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      if (grid[r][c] === "." || grid[r][c] === "o") pelletsLeft++;
+    }
+  }
+  totalLevelPellets = Math.max(1, pelletsLeft);
+  resetPositions();
+  updateHUD();
+}
+function syncAudioLoop() {
+  if (state !== "play" || readyTimer > 0 || PacManAudio.isMuted()) { PacManAudio.stopLoops(); return; }
+  if (ghosts.some(g => g.eaten)) PacManAudio.startEyes();
+  else if (frightTimer > 0) PacManAudio.startScared();
+  else {
+    const eatenRatio = 1 - pelletsLeft / Math.max(1, totalLevelPellets);
+    const spdLvl = Math.min(4, Math.max(0, Math.floor(eatenRatio * 5)));
+    PacManAudio.startSiren(spdLvl);
+  }
+}
+function resetPositions() {
+  pacRow = spawnPos.r; pacCol = spawnPos.c;
+  prevPacR = pacRow; prevPacC = pacCol; pacMoveFrac = 1;
+  pacDir = null; wantDir = null; pacAcc = 0; ghostAcc = 0;
+  ghosts = GHOST_STARTS.map((s, i) => ({
+    r: s.r, c: s.c, pr: s.r, pc: s.c, dir: i % 2 ? "left" : "right",
+    color: GHOST_COLORS[i], fright: false, eaten: false, home: i < 3 ? 0 : 0
+  }));
+  frightTimer = 0; combo = 0; deathPause = 0;
+}
+function startGame() {
+  score = 0; lives = 3; saved = false;
+  loadLevel(1);
+  state = "play";
+  readyTimer = 4.2;
+  overlay.classList.add("hidden");
+  updateHUD();
+  PacManAudio.playIntro();
+}
+function nextLevel() {
+  if (level >= 3) {
+    state = "victory";
+    readyTimer = 0;
+    PacManAudio.stopLoops();
+    updateHUD();
+    showOverlay("VICTORY!", `All 3 mazes cleared! Final score: ${score}`, true);
+  } else {
+    loadLevel(level + 1);
+    state = "play";
+    readyTimer = 4.2;
+    updateHUD();
+    PacManAudio.playIntro();
+  }
+}
+function loseLife() {
+  PacManAudio.playDeath();
+  lives = Math.max(0, lives - 1);
+  if (lives <= 0) {
+    state = "over";
+    readyTimer = 0;
+    updateHUD();
+    showOverlay("GAME OVER", `Final score: ${score} — save your initials!`, true);
+  } else {
+    resetPositions();
+    state = "play";
+    readyTimer = 0;
+    updateHUD();
+  }
+}
+
+function stepPac() {
+  prevPacR = pacRow; prevPacC = pacCol;
+  if (wantDir) {
+    const [wr, wc] = DIRS[wantDir];
+    if (!isWallFor(pacRow + wr, pacCol + wc, true)) pacDir = wantDir;
+  }
+  if (!pacDir) { pacMoveFrac = 1; return; }
+  const [dr, dc] = DIRS[pacDir];
+  const nr = pacRow + dr, nc = (pacCol + dc + COLS) % COLS;
+  if (isWallFor(nr, nc, true)) { pacDir = null; pacMoveFrac = 1; return; }
+  pacRow = nr; pacCol = nc; pacMoveFrac = 0;
+  const ch = grid[pacRow][pacCol];
+  if (ch === "." || ch === "o") {
+    grid[pacRow][pacCol] = " "; // erase FIRST
+    pelletsLeft--;
+    score += Math.round((ch === "o" ? 50 : 10) * DIFFS[diff].mult);
+    PacManAudio.playWaka();
+    if (ch === "o") {
+      frightTimer = Math.max(2.0, DIFFS[diff].fright - (level - 1) * 0.6);
+      combo = 0;
+      ghosts.forEach(g => { if (!g.eaten) g.fright = true; });
+    }
+    updateHUD();
+    if (pelletsLeft <= 0) nextLevel();
+  }
+}
+function stepGhosts() {
+  ghosts.forEach((g, idx) => {
+    g.pr = g.r; g.pc = g.c;
+    const opts = DIR_LIST.filter(d => {
+      const [dr, dc] = DIRS[d];
+      return !isWallFor(g.r + dr, g.c + dc, false);
+    });
+    if (!opts.length) return;
+    let choices = opts.filter(d => d !== OPP[g.dir]);
+    if (!choices.length) choices = opts;
+    let tr = pacRow, tc = pacCol;
+    if (g.eaten) { tr = 9; tc = 9; }
+    else if (g.fright) {
+      g.dir = choices[Math.floor(Math.random() * choices.length)];
+    } else if (idx === 1) {
+      const [pdr, pdc] = pacDir ? DIRS[pacDir] : [0, 0];
+      tr = pacRow + pdr * 2; tc = pacCol + pdc * 2;
+    } else if (idx === 2) {
+      tr = 20 - pacRow; tc = 18 - pacCol;
+    } else if (idx === 3 && Math.abs(g.r - pacRow) + Math.abs(g.c - pacCol) < 5) {
+      tr = 19; tc = 1;
+    }
+    if (!g.fright || g.eaten) {
+      let best = choices[0], bd = 1e9;
+      for (const d of choices) {
+        const [dr, dc] = DIRS[d];
+        const nr = g.r + dr, nc = (g.c + dc + COLS) % COLS;
+        const dd = Math.abs(nr - tr) + Math.abs(nc - tc);
+        if (dd < bd) { bd = dd; best = d; }
+      }
+      g.dir = best;
+    }
+    const [dr, dc] = DIRS[g.dir];
+    g.r += dr; g.c = (g.c + dc + COLS) % COLS;
+    if (g.eaten && g.r === 9 && g.c === 9) { g.eaten = false; g.fright = false; }
+  });
+}
+function checkHits() {
+  for (const g of ghosts) {
+    if (g.r === pacRow && g.c === pacCol) {
+      if (g.eaten) continue;
+      if (g.fright) {
+        combo++;
+        score += Math.round(200 * Math.pow(2, Math.min(combo, 4) - 1) * DIFFS[diff].mult);
+        g.eaten = true; g.fright = false;
+        PacManAudio.playEatGhost();
+        updateHUD();
+      } else {
+        loseLife();
+        return;
+      }
+    }
+  }
+}
+
+function draw() {
+  ctx.fillStyle = "#02040a";
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  if (!grid.length) return;
+  const now = performance.now();
+  // Maze walls, door, pellets
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const ch = grid[r][c], x = c * TILE, y = r * TILE;
+      if (ch === "#") {
+        ctx.fillStyle = "#0b2468";
+        ctx.fillRect(x + 2, y + 2, TILE - 4, TILE - 4);
+        ctx.strokeStyle = "#3c8cff";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x + 2, y + 2, TILE - 4, TILE - 4);
+      } else if (ch === "-") {
+        ctx.fillStyle = "#ff85e4";
+        ctx.fillRect(x + 2, y + TILE / 2 - 3, TILE - 4, 6);
+      } else if (ch === ".") {
+        ctx.fillStyle = "#ffeeb0";
+        ctx.beginPath(); ctx.arc(x + TILE / 2, y + TILE / 2, 4, 0, Math.PI * 2); ctx.fill();
+      } else if (ch === "o") {
+        const rad = 7.5 + Math.sin(now * 0.008) * 2.2;
+        ctx.save(); ctx.fillStyle = "#ffe047"; ctx.shadowColor = "#ffe047"; ctx.shadowBlur = 14;
+        ctx.beginPath(); ctx.arc(x + TILE / 2, y + TILE / 2, rad, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+    }
+  }
+  // Ghosts
+  for (const g of ghosts) {
+    const gx = g.c * TILE + TILE / 2, gy = g.r * TILE + TILE / 2;
+    if (!g.eaten) {
+      const flash = g.fright && frightTimer < 1.6 && Math.floor(now / 140) % 2 === 0;
+      ctx.fillStyle = g.fright ? (flash ? "#eef6ff" : "#2e5bff") : g.color;
+      ctx.beginPath();
+      ctx.arc(gx, gy - 2, 12, Math.PI, 0);
+      ctx.lineTo(gx + 12, gy + 11);
+      ctx.lineTo(gx + 6, gy + 7);
+      ctx.lineTo(gx, gy + 11);
+      ctx.lineTo(gx - 6, gy + 7);
+      ctx.lineTo(gx - 12, gy + 11);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.arc(gx - 4, gy - 3, 3.3, 0, Math.PI * 2); ctx.arc(gx + 4, gy - 3, 3.3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = g.fright ? "#ffe047" : "#0b2468";
+    ctx.beginPath(); ctx.arc(gx - 4, gy - 3, 1.6, 0, Math.PI * 2); ctx.arc(gx + 4, gy - 3, 1.6, 0, Math.PI * 2); ctx.fill();
+  }
+  // Pac-Man (smoothly interpolated between tiles!)
+  const wrapSkip = Math.abs(pacCol - prevPacC) > 2;
+  const f = wrapSkip ? 1 : Math.min(1, pacMoveFrac);
+  const px = (prevPacC + (pacCol - prevPacC) * f) * TILE + TILE / 2;
+  const py = (prevPacR + (pacRow - prevPacR) * f) * TILE + TILE / 2;
+  const ang = pacDir === "left" ? Math.PI : pacDir === "up" ? -Math.PI / 2 : pacDir === "down" ? Math.PI / 2 : 0;
+  const mouth = 0.08 + Math.abs(Math.sin(pacAnim * 11)) * 0.65;
+  ctx.save(); ctx.fillStyle = "#ffe047"; ctx.shadowColor = "#ffe047"; ctx.shadowBlur = 12;
+  ctx.beginPath(); ctx.moveTo(px, py); ctx.arc(px, py, 13, ang + mouth, ang + Math.PI * 2 - mouth); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  if (readyTimer > 0 && state === "play") {
+    ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(cv.width / 2 - 110, cv.height / 2 - 26, 220, 52);
+    ctx.fillStyle = "#ffe047"; ctx.font = "bold 34px monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.shadowColor = "#ffe047"; ctx.shadowBlur = 14;
+    ctx.fillText("READY!", cv.width / 2, cv.height / 2);
+    ctx.shadowBlur = 0; ctx.textBaseline = "alphabetic";
+  }
+  if (state === "paused") {
+    ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = "#48e0ff"; ctx.font = "bold 34px monospace"; ctx.textAlign = "center";
+    ctx.fillText("PAUSED", cv.width / 2, cv.height / 2);
+  }
+}
+
+function loop(t) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.05, (t - lastT) / 1000 || 0);
+  lastT = t;
+  if (state === "play") {
+    if (readyTimer > 0) {
+      readyTimer = Math.max(0, readyTimer - dt);
+      if (readyTimer === 0) syncAudioLoop();
+      draw();
+      return;
+    }
+    pacAnim += dt;
+    const pacStep = 1 / DIFFS[diff].pacHz;
+    const gHz = DIFFS[diff].ghostHz * (1 + (level - 1) * 0.14) * (frightTimer > 0 ? 0.65 : 1);
+    const ghostStep = 1 / gHz;
+    pacAcc += dt; ghostAcc += dt;
+    while (pacAcc >= pacStep) { pacAcc -= pacStep; stepPac(); checkHits(); if (state !== "play" || readyTimer > 0) break; }
+    pacMoveFrac = Math.min(1, pacAcc / pacStep);
+    if (state === "play" && readyTimer === 0) {
+      while (ghostAcc >= ghostStep) { ghostAcc -= ghostStep; stepGhosts(); checkHits(); if (state !== "play" || readyTimer > 0) break; }
+    }
+    if (frightTimer > 0) {
+      frightTimer -= dt;
+      if (frightTimer <= 0) { frightTimer = 0; ghosts.forEach(g => { if (!g.eaten) g.fright = false; }); }
+    }
+    syncAudioLoop();
+  } else {
+    PacManAudio.stopLoops();
+  }
+  draw();
+}
+
+const KEY_DIRS = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", w: "up", s: "down", a: "left", d: "right", W: "up", S: "down", A: "left", D: "right" };
+document.addEventListener("keydown", e => {
+  if (document.activeElement === iniInput) {
+    if (e.key === "Enter") { e.preventDefault(); document.getElementById("btn-save").click(); }
+    return;
+  }
+  if (KEY_DIRS[e.key]) { e.preventDefault(); wantDir = KEY_DIRS[e.key]; return; }
+  if (e.key === "m" || e.key === "M") { PacManAudio.toggleMute(); syncAudioLoop(); return; }
+  if (e.key === "p" || e.key === "P") {
+    if (state === "play") { state = "paused"; PacManAudio.stopLoops(); }
+    else if (state === "paused") { state = "play"; syncAudioLoop(); }
+    return;
+  }
+  if (e.key === "Enter" || e.key === " ") {
+    if (state === "start" || state === "over" || state === "victory") { e.preventDefault(); startGame(); }
+  }
+});
+document.getElementById("diff-row").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  diff = b.dataset.d;
+  document.querySelectorAll("#diff-row button").forEach(x => x.classList.toggle("sel", x === b));
+  updateHUD();
+});
+document.getElementById("btn-start").addEventListener("click", startGame);
+document.getElementById("btn-save").addEventListener("click", () => {
+  if (saved) return;
+  saveLBEntry(iniInput.value || "AAA", score);
+  saved = true; saveRow.style.display = "none"; renderLB(); updateHUD();
+  ovMsg.textContent = "Saved! Press Enter or Start to play again.";
+});
+
+window.__QA__ = {
+  getState: () => ({
+    state, score, lives, level, diff: String(diff), pelletsLeft,
+    pac: { r: pacRow, c: pacCol },
+    ghosts: ghosts.map(g => ({ r: g.r, c: g.c })),
+    gridCols: COLS, gridRows: ROWS
+  }),
+  getMaze: (lvl) => ({
+    rows: ROWS, cols: COLS,
+    grid: buildMaze(lvl || 1).map(row => row.join("")),
+    pacSpawn: { ...SPAWNS[(lvl || 1) - 1] }
+  }),
+  getLiveGrid: () => grid.map(row => row.join("")),
+  loadLevel: (lvl) => { readyTimer = 0; PacManAudio.stopLoops(); loadLevel(lvl || 1); state = "play"; overlay.classList.add("hidden"); updateHUD(); },
+  loseLife: () => loseLife(),
+  leaveOneDotNextToPac: () => {
+    let nr = pacRow, nc = pacCol;
+    for (const [dr, dc] of [[0, 1], [0, -1], [-1, 0], [1, 0]]) {
+      const rr = pacRow + dr, cc = (pacCol + dc + COLS) % COLS;
+      if (!isWallFor(rr, cc, true)) { nr = rr; nc = cc; break; }
+    }
+    let cleared = 0;
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (r === nr && c === nc) continue;
+        if (grid[r][c] === "." || grid[r][c] === "o") { grid[r][c] = " "; cleared++; }
+      }
+    }
+    pelletsLeft -= cleared;
+    if (grid[nr][nc] === " ") { grid[nr][nc] = "."; pelletsLeft++; }
+    return { dr: nr - pacRow, dc: nc - pacCol, r: nr, c: nc };
+  }
+};
+
+readLB();
+loadLevel(1);
+state = "start";
+updateHUD();
+showOverlay("NEON PAC-MAN", "Clear all 3 mazes. Classic 80s arcade action.", false);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
